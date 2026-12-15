@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="La bottega di Bit, in diretta: quando Bit lavora la vedi al computer.">
+<title>La Bottega di Bit · in diretta</title>
+<link rel="icon" href="icona.png">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=DM+Sans:wght@500;700;900&family=Caveat:wght@600;700&family=Alfa+Slab+One&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1730;--sun:#FFD23F;--teal:#29D3C2;--red:#C63B17;--paper:#F6EBCF;--display:'Pixelify Sans',monospace;--body:'DM Sans',system-ui,sans-serif}
+html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--body);overflow:hidden;user-select:none}
+#frame{position:fixed;inset:0;cursor:grab}
+#frame.drag{cursor:grabbing}#frame.punta{cursor:pointer}
+#frame canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#frame canvas:first-child:not(:last-child){display:none}
+.pill{position:fixed;background:rgba(27,23,48,.82);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#top{top:16px;left:16px;padding:10px 16px;display:flex;align-items:center;gap:12px}
+#top h1{margin:0;font:400 20px 'Alfa Slab One';letter-spacing:.02em;color:#F3E6C4}
+#stato{font:700 13px var(--body);color:rgba(255,255,255,.75);display:flex;align-items:center;gap:7px}
+#stato i{width:9px;height:9px;border-radius:50%;background:#3E3660;display:inline-block}
+#stato.pensa i{background:var(--teal);box-shadow:0 0 10px var(--teal);animation:pulse 1s infinite alternate}
+#stato.spenta i{background:var(--red)}
+@keyframes pulse{to{opacity:.35}}
+#hint{bottom:16px;left:16px;right:16px;margin:0 auto;width:fit-content;padding:9px 16px;font:700 13px var(--body);color:rgba(255,255,255,.8);text-align:center}
+#hint b{color:var(--sun)}
+#torna{position:fixed;bottom:64px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#torna.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#torna small{font:700 11px var(--body);opacity:.6;margin-left:4px}
+#posto{position:fixed;bottom:64px;left:16px;display:none;background:rgba(27,23,48,.85);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#posto.on{display:block}#posto small{font:700 11px var(--body);opacity:.6;margin-left:6px}
+#tip{position:fixed;pointer-events:none;padding:6px 10px;font:900 12px var(--body);letter-spacing:.06em;background:var(--sun);color:var(--ink);border-radius:8px;opacity:0;transition:opacity .15s;transform:translate(14px,14px)}
+/* pannelli */
+.pan{position:fixed;top:16px;bottom:16px;width:min(430px,92vw);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .25s;opacity:0;pointer-events:none}
+.pan.on{opacity:1;pointer-events:auto;transform:none!important}
+.pan header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.pan header h2{margin:0;flex:1;font:700 17px var(--display);letter-spacing:.04em}
+.x{background:none;border:0;color:inherit;font:900 20px var(--body);cursor:pointer;opacity:.6}.x:hover{opacity:1}
+.btn{font:900 13px var(--body);border:0;border-radius:10px;padding:9px 13px;cursor:pointer;background:var(--sun);color:var(--ink)}
+.btn.g{background:rgba(255,255,255,.12);color:#fff}
+/* sfera */
+#sfera{right:16px;transform:translateX(110%);background:radial-gradient(120% 60% at 50% 0%,rgba(41,211,194,.22),transparent 60%),rgba(20,16,38,.9);backdrop-filter:blur(10px);border-radius:20px;border:1px solid rgba(127,232,255,.25);box-shadow:0 0 50px rgba(41,211,194,.18),0 10px 40px rgba(0,0,0,.45)}
+#sfera header h2{color:#BFF6F0}
+#msgs{flex:1;overflow-y:auto;padding:6px 14px 10px;display:flex;flex-direction:column;gap:8px;user-select:text}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;font:500 14px/1.4 var(--body);white-space:pre-wrap;word-wrap:break-word}
+.m.bit{align-self:flex-start;background:rgba(41,211,194,.14);border:1px solid rgba(41,211,194,.25);border-bottom-left-radius:4px}
+.m.aldo{align-self:flex-end;background:var(--sun);color:var(--ink);border-bottom-right-radius:4px}
+.m small{display:block;font:700 10px var(--body);opacity:.55;margin-top:4px}
+.m.pensa{font-style:italic;opacity:.75}
+#scrivi{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.08)}
+#testo{flex:1;resize:none;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:500 14px/1.35 var(--body);padding:10px 12px;outline:none}
+#testo:focus{border-color:var(--teal)}
+#tg{display:flex;justify-content:center;padding:0 14px 12px}
+#tg a{font:700 12px var(--body);color:#9FE9F5;text-decoration:none;opacity:.8}#tg a:hover{opacity:1;text-decoration:underline}
+/* diario */
+#diario{left:16px;transform:translateX(-110%);background:var(--paper);color:#2A2238;border-left:18px solid #7B4A2E;border-radius:10px;box-shadow:0 14px 50px rgba(0,0,0,.5)}
+#diario header h2{color:#7B4A2E}
+#diario .x{color:#7B4A2E}
+#pagine{flex:1;overflow-y:auto;padding:0 22px 16px;user-select:text}
+.g{padding:12px 0 14px;border-bottom:1px dashed #CDBB95}
+.g .d{font:700 12px var(--display);color:#7B4A2E;letter-spacing:.05em}
+.g .t{font:600 21px/1.18 'Caveat',cursive;margin-top:4px}
+.g .k{font:700 11px var(--body);color:#8A6A44;margin-top:8px;letter-spacing:.04em;text-transform:uppercase}
+.g .v{font:600 18px/1.15 'Caveat',cursive;color:#3A3050}
+#diario footer{display:flex;gap:8px;align-items:center;padding:10px 16px 14px;border-top:1px solid #DCCBA5}
+#diario footer span{flex:1;font:700 11px var(--body);color:#8A6A44}
+#diario .btn.g{background:#E7D7B2;color:#5A3A22}
+#vuoto{font:600 20px 'Caveat',cursive;color:#8A6A44;padding:20px 0}
+/* fumetti di pensiero sopra la testa di Bit */
+#fumetti{position:fixed;left:0;top:0;width:340px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:none;transition:opacity .4s;opacity:0}
+#fumetti.on{opacity:1}
+#fumetti .f{pointer-events:auto;cursor:pointer;max-width:320px;padding:9px 13px;border-radius:18px;font:600 13px/1.35 var(--body);box-shadow:0 6px 22px rgba(0,0,0,.35);animation:entra .35s cubic-bezier(.2,.9,.3,1.3);white-space:pre-wrap;word-wrap:break-word}
+#fumetti .f.vecchio{opacity:.55;transform:scale(.94);transform-origin:left bottom}
+#fumetti .pensa{background:#fff;color:#2A2238;font-style:italic;border-radius:22px}
+#fumetti .dice{background:#BFF6F0;color:#123}
+#fumetti .usa{background:var(--sun);color:var(--ink);border-radius:10px;font:700 12px/1.35 var(--body)}
+#fumetti .errore,#fumetti .fermata{background:#FFB4A2;color:#5A1505;border-radius:10px}
+#fumetti .tok{background:rgba(255,255,255,.92);color:#2A2238;font-style:italic}
+#fumetti .tok b{display:inline-block;animation:pulse .6s infinite alternate}
+#fumetti .bolle{display:flex;gap:6px;align-items:center;margin-left:-4px;flex-direction:row-reverse}
+#fumetti.sx{align-items:flex-end}#fumetti.sx .bolle{flex-direction:row;margin:0 -4px 0 0}
+#fumetti .bolle i{display:block;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+@keyframes entra{from{opacity:0;transform:translateY(10px) scale(.9)}}
+/* costo e pulsante ferma */
+#costo{top:16px;right:16px;padding:9px 12px 9px 14px;display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:rgba(255,255,255,.8);transition:right .35s}
+body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
+#costo b{color:var(--sun);font:900 15px var(--body)}
+#costo .sep{opacity:.3}
+#costo .lim{font-weight:700;opacity:.75}
+#ferma{display:none;background:#E5484D;color:#fff}
+#ferma.on{display:inline-block;animation:pulse 1s infinite alternate}
+#vedi{background:rgba(255,255,255,.12);color:#fff}
+/* pannello diretta */
+#diretta{left:16px;transform:translateX(-110%);background:rgba(20,16,38,.94);backdrop-filter:blur(10px);border-radius:20px;border:1px solid rgba(255,210,63,.25);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#diretta header h2{color:var(--sun)}
+#compito{padding:0 16px 8px;font:700 13px var(--body);color:rgba(255,255,255,.85)}
+#compito small{display:block;font:700 11px var(--body);opacity:.6;margin-top:3px}
+#passi{flex:1;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px;user-select:text}
+.p{display:flex;gap:8px;font:500 13px/1.4 var(--body);padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);white-space:pre-wrap;word-wrap:break-word}
+.p .ic{flex:none}.p .tx{flex:1}.p small{flex:none;font:700 10px var(--body);opacity:.45;margin-top:2px}
+.p.pensa .tx{font-style:italic;color:#E6E0F5}.p.usa{background:rgba(255,210,63,.1)}.p.usa .tx{color:#FFE48A;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.p.dice{background:rgba(41,211,194,.12)}.p.errore,.p.fermata{background:rgba(229,72,77,.18)}
+#correggi{display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.08)}
+#correzione{resize:none;height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:500 14px/1.35 var(--body);padding:10px 12px;outline:none}
+#correzione:focus{border-color:#E5484D}
+#correggi div{display:flex;gap:8px}#correggi .btn{flex:1}
+#fermaSolo{background:rgba(229,72,77,.25);color:#fff}#fermaDici{background:#E5484D;color:#fff}
+/* versione leggera (il sito pubblico): niente pannelli, costi e pulsanti */
+.leggera #costo,.leggera #posto,.leggera .pan,.leggera #torna small{display:none!important}
+.leggera #fumetti .f{cursor:default}
+</style>
+</head>
+<body>
+<div id="frame"></div>
+<div id="top" class="pill"><h1>La Bottega di Bit</h1><span id="stato"><i></i><span>…</span></span></div>
+<div id="hint" class="pill">Clicca la <b>sfera</b> per parlare con Bit · <b>trascina un oggetto</b> per spostarlo (rotella: lo giri) · <b>trascina il vuoto</b> per girare · <b>tasto destro</b> o <b>WASD</b> per muoverti · <b>doppio clic</b> per guardare da vicino</div>
+<button id="torna" class="btn" onclick="liberaOff()">🎥 Torna da Bit<small>Spazio</small></button>
+<button id="posto" class="btn" onclick="tuttoAPosto()" title="Rimette ogni oggetto dov'era all'inizio. Ctrl+Z annulla solo l'ultima mossa.">↩ Rimetti tutto a posto<small>Ctrl+Z: ultima mossa</small></button>
+<div id="tip"></div>
+<div id="fumetti"></div>
+<div id="costo" class="pill" title="Costo calcolato sui prezzi API di Opus 5.5. Con l'abbonamento Claude non paghi questi dollari: consumi la percentuale dei limiti (5 ore e settimana).">
+  <span>⚡ <span id="cLavoro">—</span></span><span class="sep">|</span><span>oggi <b id="cOggi">$0,00</b></span><span class="lim" id="cLim"></span>
+  <button class="btn" id="vedi">💭 Diretta</button><button class="btn" id="ferma">✋ Ferma</button>
+</div>
+
+<section id="sfera" class="pan" aria-label="La sfera">
+  <header><h2>🔮 LA SFERA</h2><button class="x" data-chiudi>×</button></header>
+  <div id="msgs"></div>
+  <div id="scrivi"><textarea id="testo" placeholder="Scrivi a Bit…"></textarea><button class="btn" id="invia">Invia</button></div>
+  <div id="tg"><a href="https://t.me/LaBottegadiBit_bot" target="_blank" rel="noopener">Apri la sfera su Telegram ↗</a></div>
+</section>
+
+<section id="diretta" class="pan" aria-label="Cosa sta pensando Bit">
+  <header><h2>💭 DIRETTA DAI PENSIERI DI BIT</h2><button class="x" data-chiudi>×</button></header>
+  <div id="compito"></div>
+  <div id="passi"></div>
+  <div id="correggi">
+    <textarea id="correzione" placeholder="Se sta sbagliando, scrivi qui come deve fare…"></textarea>
+    <div><button class="btn" id="fermaSolo">✋ Fermala e basta</button><button class="btn" id="fermaDici">Fermala e dille questo</button></div>
+  </div>
+</section>
+
+<section id="diario" class="pan" aria-label="Il diario di Bit">
+  <header><h2>DIARIO DI BIT</h2><button class="x" data-chiudi>×</button></header>
+  <div id="pagine"></div>
+  <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
+</section>
+
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="45c150cb5c";   // nell'app si vedono tutti gli oggetti della community</script>
+<script src="vendor/three.min.js"></script>
+<script src="scena.js?v=45c150cb5c"></script>
+<script>
+// ======================= la bottega dal vivo =======================
+const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const CI={rest:'#3E3660',think:'#29D3C2',idea:'#FFD23F'};
+// prove per le foto di controllo (`node video/render.mjs --app --foto`): ?prova=riposo|cammina|lavoro tiene Bit lì; yaw, pitch, dist muovono la camera
+const QS=new URLSearchParams(location.search),PROVA=QS.get('prova');
+// VERSIONE LEGGERA (Aldo, 15/12: "l'ambiente di Bit in html da mettere sul mio GitHub, non interagibile, sempre aggiornata e in diretta;
+// i ragionamenti non si fanno vedere: nei fumetti metti lavorando"). È questa stessa pagina, con BOTTEGA_LEGGERA acceso da bot/sito.mjs:
+// gli oggetti non si spostano, niente sfera, diario, costi e pensieri; legge solo stato.json (Bit lavora o no, posti, numeri, voti).
+const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('leggera');
+ document.querySelector('#hint').innerHTML='In diretta dalla bottega di Bit · <b>trascina</b> per guardarti intorno · <b>rotella</b> per avvicinarti · il <b>barattolo</b> porta alle mance'}
+let fotoOk;window.prontaFoto=new Promise(r=>fotoOk=r);
+// cosa si vede: la bottega di oggi, senza i pezzi dei ricordi e dei singoli episodi
+goods.visible=false;goodsNow.visible=true;kid.root.visible=false;aldo.root.visible=false;front.visible=false;shutter.visible=false;
+rosa.visible=false;envW.visible=false;cards.forEach(c=>c.visible=false);boxG.visible=false;spill.forEach(m=>m.visible=false);noteC.visible=false;
+bit.keys.visible=bit.letter.visible=bit.rag.visible=bit.diary.visible=bit.pen.visible=false;bit.tear.visible=false;
+ribbon.visible=true;candle.visible=true;fan.visible=true;orb.visible=true;rivalGlow.intensity=0;
+jar.position.set(1.12,1.18,.5);jar.rotation.y=-.3;
+// il diario sul bancone (si apre col clic)
+const book=grp(S,-.5,1.18,.62);book.rotation.y=.35;
+box(.38,.07,.48,'#7B4A2E',0,.035,0,book);box(.34,.06,.44,'#F6EBCF',.015,.04,0,book);box(.39,.012,.49,'#7B4A2E',0,.077,0,book);
+box(.04,.08,.49,'#5A3320',-.19,.04,0,book);box(.12,.004,.03,'#D8B65A',.05,.085,.1,book);
+const bookTex=textTex(256,64,'#7B4A2E','#F3E6C4',30);bookTex.redraw('DIARIO');
+box(.22,.003,.06,new THREE.MeshStandardMaterial({map:bookTex}),.03,.085,-.08,book).rotation.y=Math.PI/2*0;
+
+// ---------- il computer di Aldo: quando Bit lavora va lì, quando ha finito torna al bancone (Aldo, 14/12) ----------
+// (computer, sgabuzzino, lavagna e oggetti della community stanno in video/bottega-oggetti.js, come nei video)
+const PC=BOTTEGA.computer({w:1.3,d:.72});   // nell'app il piano è più largo che nei video (1,0 × 0,55): Aldo ci sposta le cose sopra, anche girate
+// lo sgabuzzino sulla parete di destra: porta CHIUSA, posto misterioso che si apre di rado (dentro è super incasinato, Aldo 14/12)
+const SG=BOTTEGA.sgabuzzino();let tremaT=-9;   // col clic la porta sobbalza soltanto
+const LAV=BOTTEGA.lavagna();   // la lavagna dei numeri, tra lo scaffale e la foto di Aldo
+const BAC=BOTTEGA.bacheca();   // la bacheca delle votazioni, sul muro di sinistra accanto al computer (Aldo, 15/12)
+// gambe con l'anca, per camminare (nei video stanno ferme): gambe e scarpe passano dentro due perni all'altezza dei fianchi
+const ANCHE=[-.15,.15].map(x=>grp(bit.root,x,1.16,0));
+bit.root.children.filter(m=>m.isMesh&&Math.abs(Math.abs(m.position.x)-.15)<.001&&[.64,.06].some(y=>Math.abs(m.position.y-y)<.001))
+ .forEach(m=>{ANCHE[m.position.x<0?0:1].add(m);m.position.x=0;m.position.y-=1.16});
+// la strada: dal bancone, dietro al tavolo del computer, fino alla tastiera (senza passare dentro i mobili)
+// (quando Aldo sposta il tavolo del computer la strada si rifà da sola: vedi rifaVia, più sotto)
+let VIA=[V3(.35,0,-.55),V3(-1.15,0,PC.posto.z),V3(PC.posto.x,0,PC.posto.z)];
+let TRATTI=VIA.slice(1).map((b,i)=>({a:VIA[i],b,l:VIA[i].distanceTo(b)})),LUNGO=TRATTI.reduce((s,t)=>s+t.l,0);
+function puntoA(s){for(const t of TRATTI){if(s<=t.l)return [t.a.clone().lerp(t.b,s/t.l),t];s-=t.l}const t=TRATTI.at(-1);return [t.b.clone(),t]}
+const angolo=(a,b,k)=>a+((((b-a)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI)*k;   // gira dalla parte più corta
+let cammino=PROVA==='lavoro'?LUNGO:PROVA==='cammina'?LUNGO*.42:0,passo=0,compito='';   // metri fatti verso il computer (0 = al bancone)
+
+// ---------- camera: si gira intorno al bancone (e segue Bit quando va al computer) ----------
+const TGT=V3(.35,1.95,-.3),TGT_PC=V3(-1.55,1.85,-1.2);let YAW_PC=-.42;   // al computer la camera gira a sinistra: così il registratore non copre Bit
+// (al bancone il centro sta un po' alto, così si vedono gli oggetti in cima allo scaffale; al computer no, se no entra l'insegna APERTO della vetrina)
+const qn=(k,d)=>QS.has(k)?+QS.get(k):d;
+let yaw=qn('yaw',.12),pitch=qn('pitch',.16),dist=qn('dist',4.7),yawT=yaw,pitchT=pitch,distT=dist;
+let drag=null,mx=0,my=0;
+// CAMERA LIBERA (Aldo, 14/12: "non essere lockato su Bit, poter esplorare la stanza anche quando lavora"):
+// trascina = gira (tutto intorno) · tasto destro, rotella premuta o Maiusc + trascina = spostati · rotella = avvicinati
+// · doppio clic = vai a guardare quella cosa (sul pavimento: vai lì) · WASD / frecce = cammina · Q/E = gira · R/F = su/giù
+// · Spazio o il pulsante "Torna da Bit" = la camera torna a seguire Bit (al bancone o al computer)
+const CAM={x:[-3.15,3.15],y:[.3,4.1],z:[-2.2,6.6]};   // dove può stare la camera: mai fuori dai muri, sopra il soffitto o dietro lo scaffale (davanti arriva in strada: lì c'è l'aiuola)
+const dentroCam=p=>{p.x=cl(p.x,...CAM.x);p.y=cl(p.y,...CAM.y);p.z=cl(p.z,...CAM.z);return p};
+const dentro=p=>{p.x=cl(p.x,-3.1,3.1);p.y=cl(p.y,.25,3.9);p.z=cl(p.z,-2.6,3);return p};   // il punto guardato resta nella stanza (o sul marciapiede davanti, dove sta l'aiuola)
+function finoAlMuro(o,d){let t=99;for(const k of 'xyz'){const [lo,hi]=CAM[k],s=d[k]>1e-6?(hi-o[k])/d[k]:d[k]<-1e-6?(lo-o[k])/d[k]:99;if(s>=0)t=Math.min(t,s)}return t}
+let libera=false,kl=0,ywNow=yaw;const tgL=TGT.clone(),tgLT=TGT.clone(),tgNow=TGT.clone(),TASTI=new Set();
+function liberaOn(){if(libera)return;libera=true;kl=1;tgL.copy(tgNow);tgLT.copy(tgNow);const dy=ywNow-yaw;yaw+=dy;yawT+=dy;$('#torna').classList.add('on')}
+function liberaOff(){if(!libera)return;libera=false;const y0=qn('yaw',.12);yawT=y0+Math.round((yaw-y0)/(2*Math.PI))*2*Math.PI;
+ pitchT=qn('pitch',.16);distT=qn('dist',4.7);$('#torna').classList.remove('on')}
+function spostaDi(dx,dz){tgLT.addScaledVector(V3(Math.cos(yaw),0,-Math.sin(yaw)),dx).addScaledVector(V3(-Math.sin(yaw),0,-Math.cos(yaw)),dz);dentro(tgLT)}
+function tasti(dt){const h=k=>TASTI.has(k)?1:0,v=2.2*dt;
+ const av=h('w')+h('arrowup')-h('s')-h('arrowdown'),dx=h('d')+h('arrowright')-h('a')-h('arrowleft');if(av||dx)spostaDi(Math.sign(dx)*v,Math.sign(av)*v);
+ yawT+=(h('q')-h('e'))*1.6*dt;if(h('r')||h('f')){tgLT.y+=(h('r')-h('f'))*v;dentro(tgLT)}}
+front.traverse(o=>{if(o.isMesh)o.castShadow=false});   // vetrina e porta compaiono quando la camera entra in bottega: non devono cambiare la luce
+frame.addEventListener('contextmenu',e=>e.preventDefault());
+frame.addEventListener('pointerdown',e=>{const pan=e.button===2||e.button===1||e.shiftKey;if(e.button===1)e.preventDefault();if(pan)liberaOn();
+ drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,moved:0,pan,tg:tgLT.clone(),m:e.button===0&&!pan?mobileSotto(e):null};frame.setPointerCapture(e.pointerId)});   // m = l'oggetto sotto il dito: trascinando si sposta lui, non la camera
+frame.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
+  if(drag.m){if(drag.moved>5){if(!presa)prendi(drag.m,drag);puntoNuovo={x:e.clientX,y:e.clientY}}}
+  else if(drag.pan){tgLT.copy(drag.tg);spostaDi(-dx*dist*.0016,dy*dist*.0022)}
+  else{yawT=drag.yaw-dx*.005;pitchT=cl(drag.pitch+dy*.003,-.3,1.25)}
+  if(drag.moved>4)frame.classList.add('drag')}
+ hover(e)});
+frame.addEventListener('pointerup',e=>{const d=drag;drag=null;frame.classList.remove('drag');if(presa)lascia();else if(d&&!d.pan&&d.moved<5)click(e)});
+frame.addEventListener('pointercancel',()=>{drag=null;frame.classList.remove('drag');if(presa)lascia()});
+frame.addEventListener('wheel',e=>{if(presa){gira(Math.sign(e.deltaY));return}distT=cl(distT+e.deltaY*.0025,.8,7)},{passive:true});
+const visto=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+frame.addEventListener('dblclick',e=>{if(performance.now()-ultimaPresa<600)return;pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,C);
+ const hit=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));if(!hit)return;liberaOn();
+ if(hit.point.y<.12)tgLT.set(hit.point.x,1.3,hit.point.z);else{tgLT.copy(hit.point);distT=Math.min(distT,1.9)}dentro(tgLT)});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();
+ if(k===' '){if(libera&&e.target.tagName!=='BUTTON'){liberaOff();e.preventDefault()}return}
+ if(/^([wasdqerf]|arrow(up|down|left|right))$/.test(k)){TASTI.add(k);if(!/^[qe]$/.test(k))liberaOn();e.preventDefault()}});
+addEventListener('keyup',e=>TASTI.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>TASTI.clear());
+if(QS.has('tx')){const p=dentro(V3(qn('tx',0),qn('ty',1.3),qn('tz',0)));libera=true;kl=1;tgL.copy(p);tgLT.copy(p);$('#torna').classList.add('on')}   // ?tx=…&ty=…&tz=… parte libera lì
+
+// ---------- cose cliccabili ----------
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
+const COSE=[[orb,'LA SFERA · parla con Bit',()=>apri('sfera')],[book,'IL DIARIO DI BIT',()=>apri('diario')],
+ [jar,'BARATTOLO DELLE MANCE',()=>open('https://ko-fi.com/labottegadibit','_blank')],[bit.root,'BIT',()=>saluta()],
+ [photo,'ALDO',()=>{}],[reg,'IL REGISTRATORE',()=>ding()],[PC.g,'IL COMPUTER DI ALDO · qui Bit lavora',()=>apri('sfera')],
+ [SG.porta,'LO SGABUZZINO DI ALDO · si apre di rado: dentro è super incasinato',()=>{tremaT=now()}],[LAV.g,'I NUMERI DELLA BOTTEGA',()=>{}],
+ [BAC.g,'LE VOTAZIONI · davanti quella in corso, a destra il registro',()=>{}],
+ ...BOTTEGA.fatti.flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche}`,()=>{}])),   // gli oggetti della community
+ ...BOTTEGA.piantine.flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche}`,()=>{}]))];   // le piantine dell'aiuola dei voti (Aldo, 15/12): la scritta al passaggio; a spostarle una per una pensa BOTTEGA.elenco
+function cosaSotto(e){pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,C);
+ const hit=ray.intersectObjects(COSE.map(c=>c[0]),true)[0];if(!hit)return null;
+ return COSE.find(([g])=>{let o=hit.object;while(o){if(o===g)return true;o=o.parent}return false})}
+if(LEGGERA)COSE[0][1]='LA SFERA';
+let sopra=null;
+function hover(e){if(drag&&drag.moved>4)return;const c=cosaSotto(e);sopra=c;frame.classList.toggle('punta',!!c);
+ const tip=$('#tip');if(performance.now()<tipFino)return;tip.style.opacity=c?1:0;if(c){tip.textContent=c[1];tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}}
+let ultimoClic={c:null,t:-9};   // col doppio clic (camera che va a guardare) la cosa non scatta due volte: niente due pagine delle mance
+function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
+
+// ---------- oggetti che si spostano (Aldo, 14/12: "tutto interagibile, spostabile, con le collisioni fatte giuste") ----------
+// Tieni premuto su un oggetto e trascinalo: va dove punti (bancone, ripiani, tavolo del computer, mensola, davanzale della vetrina,
+// pavimento, sopra le scatole…). Non entra nei mobili, nei muri, in Bit né negli altri oggetti; se gli togli l'appoggio da sotto, cade.
+// Rotella mentre lo tieni = lo giri · Ctrl+Z = annulla l'ultima mossa · "Rimetti tutto a posto" = com'era all'inizio.
+// I posti si salvano su questo PC (localStorage 'bottega-posti'): i video e bottega-oggetti.js non cambiano. Con ?prova=… non si caricano.
+// Come funziona: ogni oggetto sta in un gruppo con l'origine sotto i piedi (MOB). Mobili e muri sono scatole (SOLIDI) misurate sui
+// pezzi veri della scena; la faccia di sopra di ogni scatola larga almeno 10 cm è un piano d'appoggio (anche quella degli oggetti "piano").
+// Il tavolo del computer è un mobile che si sposta (TAVOLO): scivola solo sul pavimento, gira di un quarto di giro alla volta, si porta
+// dietro quello che ha sopra e sotto, e Bit deve avere posto dietro la tastiera. Chi ha qualcosa appoggiato sopra se lo porta sempre con sé.
+// FUORI DAL NEGOZIO (Aldo, 15/12): l'aiuola dei voti sta sul marciapiede davanti alla vetrina e ogni piantina si sposta da sola. Per questo
+// STANZA arriva fino al bordo del marciapiede (z 3,4) e i mobili "terra" scivolano sul terreno che hanno sotto (TERRENI: pavimento, marciapiede, strada).
+const MOB=[],SOLIDI=[],STORIA=[],STANZA={x:[-3.32,3.32],z:[-2.95,3.4]},POSTI_K='bottega-posti';
+let presa=null,puntoNuovo=null,ultimaPresa=-9999,PAVIMENTO=null,TAVOLO=null,tavoloVisto='',TERRENI=[];
+function terreno(x,z){let b=null;for(const s of TERRENI)if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1&&(!b||s.y1>b.y1))b=s;return b||PAVIMENTO}   // il terreno più alto sotto quel punto
+const figlioDi=(o,g)=>{for(;o;o=o.parent)if(o===g)return true;return false};
+function mobile(id,nome,pezzi,o={}){   // pezzi = quello che si muove insieme · o.piano = ci si appoggia sopra · o.tag = cartellino col nome · o.cosa = scritta al passaggio (o cosa fa al clic)
+ pezzi=[].concat(pezzi).filter(Boolean);if(!pezzi.length||!pezzi.every(visto))return null;
+ const b=new THREE.Box3();pezzi.forEach(p=>b.expandByObject(p));if(b.isEmpty())return null;
+ const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;   // o.parti = i pezzi di un mobile, ognuno una scatola a sé (piano, gambe, ripiano): tra l'uno e l'altro c'è posto
+ const parti=o.parti&&o.parti.map(p=>{const q=new THREE.Box3().setFromObject(p);return {x0:q.min.x-cx,x1:q.max.x-cx,y0:q.min.y-b.min.y,y1:q.max.y-b.min.y,z0:q.min.z-cz,z1:q.max.z-cz}});
+ const g=grp(S,cx,b.min.y,cz);pezzi.forEach(p=>g.attach(p));if(o.tag)g.attach(o.tag);
+ const m={id,nome,g,x:g.position.x,y:g.position.y,z:g.position.z,hx:(b.max.x-b.min.x)/2,hz:(b.max.z-b.min.z)/2,h:b.max.y-b.min.y,piano:!!o.piano,tag:o.tag||null,mosso:false,staccato:false,
+  parti,passo:o.passo||Math.PI/12,terra:!!o.terra,sopra:null,dove:null};   // passo = di quanto gira a ogni scatto di rotella · terra = sta solo sul pavimento
+ m.casa={x:m.x,y:m.y,z:m.z,hx:m.hx,hz:m.hz,tp:m.tag&&m.tag.position.clone(),tr:m.tag&&m.tag.rotation.clone()};
+ MOB.push(m);if(o.cosa)COSE.push([g,nome,typeof o.cosa==='function'?o.cosa:()=>{}]);return m}
+// la scatola che occupa un oggetto (se è girato, quella che lo contiene)
+function est(m){const c=Math.abs(Math.cos(m.g.rotation.y)),s=Math.abs(Math.sin(m.g.rotation.y));return [c*m.hx+s*m.hz,s*m.hx+c*m.hz]}
+function casse(m){const r=m.g.rotation.y,c=Math.cos(r),s=Math.sin(r),ac=Math.abs(c),as=Math.abs(s);
+ return (m.parti||[{x0:-m.hx,x1:m.hx,y0:0,y1:m.h,z0:-m.hz,z1:m.hz}]).map(p=>{const px=(p.x0+p.x1)/2,pz=(p.z0+p.z1)/2,hx=(p.x1-p.x0)/2,hz=(p.z1-p.z0)/2,
+  x=m.x+px*c+pz*s,z=m.z-px*s+pz*c,ex=ac*hx+as*hz,ez=as*hx+ac*hz;return {x0:x-ex,x1:x+ex,y0:m.y+p.y0,y1:m.y+p.y1,z0:z-ez,z1:z+ez,piano:m.piano,m}})}
+// tutto quello che occupa posto, tranne l'oggetto in mano (escl) e quello che si porta dietro
+function ostacoli(escl,senzaBit){const L=SOLIDI.slice(),su=escl&&escl.sopra;for(const m of MOB)if(m!==escl&&!(su&&su.some(q=>q.o===m)))L.push(...casse(m));
+ if(!senzaBit){const p=bit.root.position;L.push({x0:p.x-.42,x1:p.x+.42,y0:0,y1:2.8,z0:p.z-.3,z1:p.z+.3,piano:false})}return L}   // anche Bit occupa posto
+// chi viaggia con m: quello che gli sta appoggiato sopra (e sopra a quello…); per un mobile anche quello che sta dentro il suo ingombro
+function passeggeri(m){const out=[],presi=new Set([m]),coda=[m],[ex,ez]=est(m);
+ if(m.parti)for(const o of MOB){if(presi.has(o))continue;const [ox,oz]=est(o);
+  if(Math.abs(o.x-m.x)<ex+ox-.01&&Math.abs(o.z-m.z)<ez+oz-.01&&o.y<m.y+m.h+.02&&o.y+o.h>m.y){presi.add(o);out.push(o);coda.push(o)}}
+ while(coda.length){const b=coda.shift();for(const o of MOB){if(presi.has(o))continue;const a=appoggio(ostacoli(o),o.x,o.y,o.z,0);
+  if(a&&a.m===b&&Math.abs(a.y1-o.y)<.03){presi.add(o);out.push(o);coda.push(o)}}}
+ const r=m.g.rotation.y,c=Math.cos(r),s=Math.sin(r);
+ return out.map(o=>{const wx=o.x-m.x,wz=o.z-m.z;return {o,lx:wx*c-wz*s,lz:wx*s+wz*c,ly:o.y-m.y,lr:o.g.rotation.y-r}})}
+function portaSu(m){if(!m.sopra)return;const r=m.g.rotation.y,c=Math.cos(r),s=Math.sin(r);
+ for(const q of m.sopra){const o=q.o;o.x=m.x+q.lx*c+q.lz*s;o.z=m.z-q.lx*s+q.lz*c;o.y=m.y+q.ly;o.g.rotation.y=r+q.lr}}
+// il piano più alto che sta sotto il punto (x,y,z)
+function appoggio(L,x,y,z,marg=.03){let best=null;
+ for(const s of L){if(!s.piano||s.x1-s.x0<.1||s.z1-s.z0<.1||s.y1>y+(s.m?Math.max(.06,(s.y1-s.y0)*.4):.06))continue;   // puntare la parte alta di un oggetto = metterglielo sopra
+  if(x<s.x0-marg||x>s.x1+marg||z<s.z0-marg||z>s.z1+marg)continue;if(!best||s.y1>best.y1)best=s}
+ return best}
+// prova a mettere m sul piano s vicino a (x,z): resta sul piano (al massimo sporge un po') e non tocca niente.
+// Se lì c'è qualcosa cerca il posto libero più vicino, provando accanto a ogni cosa che tocca; se non ce n'è entro un metro, null.
+function sistema(L,m,x,z,s,lontano=1){if(!s)return null;const [ex,ez]=est(m),y=s.y1,kx=Math.min(ex*.5,(s.x1-s.x0)/2),kz=Math.min(ez*.5,(s.z1-s.z0)/2);
+ const X0=Math.max(s.x0+kx,STANZA.x[0]),X1=Math.min(s.x1-kx,STANZA.x[1]),Z0=Math.max(s.z0+kz,STANZA.z[0]),Z1=Math.min(s.z1-kz,STANZA.z[1]);if(X1<X0||Z1<Z0)return null;
+ const O=L.filter(o=>o.y1>y+.012&&o.y0<y+(m.alto||m.h)-.012&&o.x1>X0-ex&&o.x0<X1+ex&&o.z1>Z0-ez&&o.z0<Z1+ez);   // solo quello che sta alla sua altezza
+ const tocca=(a,b)=>O.filter(o=>o.x1-(a-ex)>.001&&(a+ex)-o.x0>.001&&o.z1-(b-ez)>.001&&(b+ez)-o.z0>.001);
+ const xa=cl(x,X0,X1),za=cl(z,Z0,Z1),coda=[[xa,za,0]],provati=new Set();
+ for(let n=0;n<80&&coda.length;n++){coda.sort((a,b)=>a[2]-b[2]);const [cx,cz,dist]=coda.shift();if(dist>lontano)return null;
+  const T=tocca(cx,cz);if(!T.length)return {x:cx,y,z:cz};
+  for(const o of T)for(const [nx,nz] of [[o.x1+ex+.002,cz],[o.x0-ex-.002,cz],[cx,o.z1+ez+.002],[cx,o.z0-ez-.002]]){
+   const px=cl(nx,X0,X1),pz=cl(nz,Z0,Z1),k=Math.round(px*500)+'|'+Math.round(pz*500);if(provati.has(k))continue;provati.add(k);coda.push([px,pz,Math.hypot(px-xa,pz-za)])}}
+ return null}
+// dove punta il dito: il primo pezzo della scena sotto il raggio (non l'oggetto in mano, non Bit), un pelo staccato dalla superficie
+function raggioSu(cx,cy,escl){pt.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(pt,C);
+ for(const h of ray.intersectObjects(S.children,true)){const o=h.object;if(!o.isMesh||!h.face||!visto(o)||figlioDi(o,bit.root)||(escl&&figlioDi(o,escl.g)))continue;
+  return h.point.clone().addScaledVector(h.face.normal.clone().transformDirection(o.matrixWorld),.02)}
+ return null}
+function mobileSotto(e){if(LEGGERA||!MOB.length)return null;pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,C);
+ const h=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));return h&&MOB.find(m=>figlioDi(h.object,m.g))||null}
+// il cartellino della community segue il suo oggetto: in mano e sugli altri piani sta in piedi davanti a lui (stacca),
+// su un ripiano dello scaffale torna a pendere dal bordo, come all'inizio (appendi)
+function stacca(m){if(!m.tag)return;if(!m.staccato){m.staccato=true;m.hx=Math.max(m.hx,.245);m.hz+=.03}m.tag.rotation.set(-.2,0,0);m.tag.position.set(0,.058,m.hz-.012)}
+function appendi(m){if(!m.tag||!m.staccato)return;const s=appoggio(ostacoli(m),m.x,m.y,m.z,0),r=m.g.rotation.y;
+ if(!s||s.m||Math.abs(s.z1+2.325)>.02||s.x1-s.x0<3||Math.abs(s.y1-m.y)>.02)return stacca(m);
+ const dz=-2.32-m.z;m.tag.rotation.set(0,-r,0);m.tag.position.set(-Math.sin(r)*dz,-.09,Math.cos(r)*dz)}
+function rimetti(m){const c=m.casa;m.x=c.x;m.y=c.y;m.z=c.z;m.g.rotation.y=0;m.mosso=false;
+ if(m.staccato){m.staccato=false;m.hx=c.hx;m.hz=c.hz;m.tag.position.copy(c.tp);m.tag.rotation.copy(c.tr)}}
+const statoDi=m=>({m,x:m.x,y:m.y,z:m.z,ry:m.g.rotation.y,mosso:m.mosso});
+function ripristina(s){const m=s.m;if(!s.mosso){rimetti(m);return}stacca(m);m.x=s.x;m.y=s.y;m.z=s.z;m.g.rotation.y=s.ry;m.mosso=true}
+function ricorda(){STORIA.push(MOB.map(statoDi));if(STORIA.length>30)STORIA.shift()}
+// dove punta il dito per l'oggetto m: gli oggetti seguono quello che c'è sotto il raggio, i mobili (terra) scivolano sul pavimento
+function punta(cx,cy,m){if(!m.terra)return raggioSu(cx,cy,m);
+ pt.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(pt,C);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.02)return null;
+ const t=(m.y-o.y)/d.y;return t>0?V3(o.x+d.x*t,m.y,o.z+d.z*t):null}   // sul piano dove sta adesso (pavimento o marciapiede)
+function avviso(q,testo){const tip=$('#tip');tip.style.opacity=q?1:0;if(q){tip.textContent=testo;tip.style.left=q.x+'px';tip.style.top=q.y+'px'}}
+function prendi(m,d){ricorda();presa=m;stacca(m);m.sopra=passeggeri(m);m.sopra.forEach(q=>{stacca(q.o);q.o.mosso=true});
+ m.alto=Math.max(m.h,...m.sopra.map(q=>q.ly+q.o.h));   // con quello che porta è più alto: conta per passare sotto i ripiani
+ // il raggio passa appena sopra i piedi dell'oggetto (non dove l'hai afferrato): così non salta quando lo prendi
+ const v=V3(m.x,m.y+(m.terra?0:Math.min(.05,m.h*.5)),m.z).project(C);m.off=[(v.x+1)/2*innerWidth-d.x,(1-v.y)/2*innerHeight-d.y];
+ const p=punta(d.x+m.off[0],d.y+m.off[1],m);m.delta=p&&Math.hypot(m.x-p.x,m.z-p.z)<.8?[m.x-p.x,m.z-p.z]:[0,0];
+ $('#tip').style.opacity=0}
+function trascina(q){const m=presa,p=punta(q.x+m.off[0],q.y+m.off[1],m);if(!p)return;
+ const L=ostacoli(m,m.terra&&cammino>0),r=sistema(L,m,p.x+m.delta[0],p.z+m.delta[1],m.terra?terreno(p.x+m.delta[0],p.z+m.delta[1]):appoggio(L,p.x,p.y,p.z));if(!r)return;   // se lì non ci sta, resta dov'era
+ if(m.dove&&!m.dove(r.x,r.z)){avviso(q,'Lì Bit non avrebbe posto per mettersi alla tastiera');return}
+ avviso();m.x=r.x;m.y=r.y;m.z=r.z;portaSu(m)}
+function gira(v){const m=presa,r0=m.g.rotation.y;m.g.rotation.y=r0+v*m.passo;
+ const L=ostacoli(m,m.terra&&cammino>0),r=sistema(L,m,m.x,m.z,m.terra?terreno(m.x,m.z):appoggio(L,m.x,m.y,m.z,0),.3);
+ if(r&&(!m.dove||m.dove(r.x,r.z))){m.x=r.x;m.y=r.y;m.z=r.z;portaSu(m)}else m.g.rotation.y=r0}   // se girato non ci sta (entro 30 cm), non gira
+// quello che è rimasto senza appoggio cade sul piano di sotto (dal più basso al più alto)
+function assesta(){for(const m of MOB.slice().sort((a,b)=>a.y-b.y)){if(m===presa)continue;
+ const s=appoggio(ostacoli(m),m.x,m.y,m.z,0);if(s&&m.y-s.y1>.02){stacca(m);m.y=s.y1;m.mosso=true}}}
+function lascia(){const m=presa;if(!m)return;presa=null;puntoNuovo=null;ultimaPresa=performance.now();m.mosso=true;m.sopra=null;m.alto=0;avviso();assesta();MOB.forEach(appendi);salvaPosti()}
+function annulla(){if(presa)return;const s=STORIA.pop();if(!s)return;s.forEach(ripristina);MOB.forEach(appendi);salvaPosti()}
+function tuttoAPosto(){if(presa)return;ricorda();MOB.forEach(rimetti);salvaPosti()}
+function salvaPosti(){$('#posto').classList.toggle('on',MOB.some(m=>m.mosso));if(PROVA||LEGGERA)return;
+ const o={};MOB.forEach(m=>{if(m.mosso)o[m.id]=[m.x,m.y,m.z,m.g.rotation.y].map(v=>+v.toFixed(4))});
+ try{localStorage.setItem(POSTI_K,JSON.stringify(o))}catch(e){}mandaPosti(o)}
+// i posti vanno anche al bot (bot/posti.json): i video mettono gli oggetti come sono qui (Aldo, 14/12: "nei video i modelli messi come nella stanza")
+let mandaT=0,daMandare=null;function mandaPosti(o){daMandare=o;clearTimeout(mandaT);mandaT=setTimeout(rimandaPosti,700)}
+function rimandaPosti(){const o=daMandare;if(!o)return;api('/api/posti',{method:'POST',body:JSON.stringify({posti:o})}).then(()=>{if(daMandare===o)daMandare=null}).catch(()=>{})}
+setInterval(rimandaPosti,30000);   // se il bot era spento o si stava riavviando (/riavvia), ci riprova finché non li prende: niente F5
+function caricaPosti(){
+ // foto di controllo: ?prova=… = la stanza com'era all'inizio; ?prova=…&posti = com'è sul disco (bot/posti.json, scritto in scena.js). Senza toccare niente.
+ if(LEGGERA){applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}   // sul sito: quelli scritti in scena.js, poi quelli di stato.json (aggiornaStato)
+ if(PROVA){if(QS.has('posti'))applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}
+ let o=null;try{const t=localStorage.getItem(POSTI_K);if(t!=null)o=JSON.parse(t)||{}}catch(e){}
+ if(o)mandaPosti(o);                           // com'è la stanza su questo PC: la mando subito anche al bot, per i video
+ else o=(self.BOTTEGA_POSTI||{}).posti||{};    // qui non si è mai spostato niente: quelli salvati sul disco
+ applicaPosti(o)}
+function applicaPosti(o){
+ MOB.forEach(m=>{const v=o[m.id];if(!Array.isArray(v)||v.length<4||!v.every(Number.isFinite))return;
+  if(v[0]<STANZA.x[0]||v[0]>STANZA.x[1]||v[2]<STANZA.z[0]||v[2]>STANZA.z[1]||v[1]<-.01||v[1]>4.2)return;
+  stacca(m);m.x=v[0];m.y=v[1];m.z=v[2];m.g.rotation.y=v[3];m.mosso=true});
+ sulTavolo(o);assesta();MOB.forEach(appendi);MOB.forEach(m=>m.g.position.set(m.x,m.y,m.z));$('#posto').classList.toggle('on',MOB.some(m=>m.mosso))}
+function animaMobili(){
+ if(presa&&puntoNuovo){try{trascina(puntoNuovo)}catch(e){console.warn('trascina',e)}puntoNuovo=null}
+ const su=presa&&!presa.terra?presa.sopra||[]:null;   // in mano sta un po' sollevato, con quello che ha sopra (i mobili no: scivolano)
+ for(const m of MOB){const p=m.g.position,alza=su&&(m===presa||su.some(q=>q.o===m))?.07:m.id==='diario'&&sopra&&sopra[0]===book?.03:0;
+  p.x=lerp(p.x,m.x,.4);p.z=lerp(p.z,m.z,.4);p.y=lerp(p.y,m.y+alza,.3)}
+ aggiornaTavolo()}
+// ---------- il tavolo del computer si è spostato: dove si mette Bit, dove guarda la camera, che strada fa Bit ----------
+const DIETRO=.68,BANCO={x0:-1.8,x1:1.8,z0:-.1,z1:.9},SCAFFALI={x0:-3.3,x1:1.1,z0:-2.9,z1:-2.325};   // DIETRO = quanto sta Bit dietro il centro del tavolo (come posto in bottega-oggetti.js)
+function postoBit(x,z,r){const k=r+PC.g.rotation.y;return [x-DIETRO*Math.sin(k),z-DIETRO*Math.cos(k)]}
+function postoLibero(x,z,r){const [bx,bz]=postoBit(x,z,r);if(bx<-3||bx>3||bz<-2.6||bz>1.75)return false;
+ return !SOLIDI.some(s=>s.y1>.1&&s.y0<2.4&&bx+.22>s.x0&&bx-.22<s.x1&&bz+.22>s.z0&&bz-.22<s.z1)}
+function taglia(a,b,q){let t0=0,t1=1;   // il tratto a→b passa dentro il rettangolo q?
+ for(const [p,d,lo,hi] of [[a.x,b.x-a.x,q.x0,q.x1],[a.z,b.z-a.z,q.z0,q.z1]]){
+  if(Math.abs(d)<1e-9){if(p<=lo||p>=hi)return false}
+  else{let u=(lo-p)/d,v=(hi-p)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>=t1-1e-9)return false}}
+ return true}
+// la strada più corta dal bancone al tavolo girando intorno a bancone, tavolo e scaffali (se non c'è, Bit va dritta)
+function rifaVia(aCasa){const m=TAVOLO,A=VIA[0],B=V3(PC.posto.x,0,PC.posto.z),prima=LUNGO;let via=[A,B];
+ if(aCasa)via=[A,V3(-1.15,0,B.z),B];   // al suo posto: la strada di sempre
+ else{const [ex,ez]=est(m),gonfia=q=>({x0:q.x0-.22,x1:q.x1+.22,z0:q.z0-.22,z1:q.z1+.22}),Q=[BANCO,{x0:m.x-ex,x1:m.x+ex,z0:m.z-ez,z1:m.z+ez},SCAFFALI].map(gonfia),N=[A,B];
+  for(const q of Q)for(const x of [q.x0-.06,q.x1+.06])for(const z of [q.z0-.06,q.z1+.06])
+   if(x>-3.02&&x<3.02&&z>-2.62&&z<1.77&&!Q.some(o=>x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1))N.push(V3(x,0,z));
+  const n=N.length,lun=N.map(()=>Infinity),da=N.map(()=>-1),fatto=N.map(()=>false);lun[0]=0;
+  for(;;){let i=-1;for(let k=0;k<n;k++)if(!fatto[k]&&lun[k]<Infinity&&(i<0||lun[k]<lun[i]))i=k;if(i<0||i===1)break;fatto[i]=true;
+   for(let j=0;j<n;j++){if(fatto[j]||Q.some(q=>taglia(N[i],N[j],q)))continue;const d=lun[i]+N[i].distanceTo(N[j]);if(d<lun[j]){lun[j]=d;da[j]=i}}}
+  if(lun[1]<Infinity){via=[];for(let i=1;i>=0;i=da[i])via.unshift(N[i])}}
+ VIA=via;TRATTI=VIA.slice(1).map((b,i)=>({a:VIA[i],b,l:VIA[i].distanceTo(b)}));LUNGO=Math.max(.01,TRATTI.reduce((s,t)=>s+t.l,0));
+ cammino=cammino>=prima-1e-6?LUNGO:cammino/prima*LUNGO}   // se Bit è al computer resta al computer (si sposta col tavolo)
+function aggiornaTavolo(){const m=TAVOLO;if(!m)return;const r=m.g.rotation.y,k=m.x.toFixed(3)+'|'+m.z.toFixed(3)+'|'+r.toFixed(3);if(k===tavoloVisto)return;
+ const inizio=!tavoloVisto;tavoloVisto=k;if(inizio&&!m.mosso)return;
+ const [bx,bz]=postoBit(m.x,m.z,r),c=Math.cos(r),s=Math.sin(r);PC.posto.x=bx;PC.posto.z=bz;PC.faccia=r+PC.g.rotation.y;
+ dentro(TGT_PC.set(m.x+.5*c+.1*s,1.85,m.z-.5*s+.1*c));
+ // la camera guarda Bit in viso; se da quella parte c'è un muro troppo vicino si mette di tre quarti o di fianco, dove c'è più spazio
+ let meglio=null;for(const d of [-.3,.3,-1,1,-1.7,1.7,Math.PI]){const y=PC.faccia+d,sp=finoAlMuro(TGT_PC,V3(Math.sin(y)*.987,.16,Math.cos(y)*.987));
+  if(!meglio||sp>meglio.sp)meglio={y,sp};if(sp>=3.2)break}
+ YAW_PC=((meglio.y-qn('yaw',.12)+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+ rifaVia(Math.abs(m.x-m.casa.x)<.002&&Math.abs(m.z-m.casa.z)<.002&&Math.abs(Math.sin(r/2))<.002)}
+// ---------- le cartelline dei video accanto al computer (Aldo, 14/12): clic = si apre Desktop\BIT in Esplora file, dal video più recente ----------
+// Solo nell'app (nei video non ci sono). I video li copia lì il bot (bot/video-desktop.mjs); la cartella la apre lui: /api/video/apri.
+function cartelleVideo(){
+ const g=grp(PC.g,.56,1.455,0),L='#8C5A3C';   // sul piano, in fondo dalla parte del mouse
+ box(.15,.016,.3,'#6E4429',0,.008,0,g);box(.012,.2,.3,L,-.075,.1,0,g);box(.012,.2,.3,L,.075,.1,0,g);box(.15,.2,.012,L,0,.1,-.15,g);box(.15,.1,.012,L,0,.05,.15,g);   // portacarte
+ [['#E8C36A',-.045,.27],['#5FB3C9',0,.3],['#E4572E',.045,.25]].forEach(([c,x,h],i)=>{box(.034,h,.27,c,x,.016+h/2,0,g);box(.036,.03,.07,c,x,.031+h,.07-i*.07,g)});   // tre cartelline con la linguetta
+ const t=canvasTex(256,128,(c,w,h)=>{c.fillStyle='#FBF6EA';c.fillRect(0,0,w,h);c.fillStyle='#2B2A33';c.font='700 76px '+PIX;c.textAlign='center';c.textBaseline='middle';c.fillText('VIDEO',w/2,h/2+4)});
+ if(document.fonts)document.fonts.ready.then(()=>t.redraw());
+ const e=new THREE.Mesh(new THREE.PlaneGeometry(.13,.065),new THREE.MeshStandardMaterial({map:t,roughness:.9}));e.position.set(0,.05,.157);g.add(e);   // l'etichetta guarda chi entra
+ return g}
+let tipFino=0;   // finché non passa, la scritta al passaggio del mouse non copre l'avviso
+function apriVideo(){const tip=$('#tip'),dici=t=>{tip.textContent=t;tip.style.opacity=1;tipFino=performance.now()+3500;setTimeout(()=>{if(tip.textContent===t)tip.style.opacity=0},3600)};
+ dici('Apro la cartella dei video…');
+ api('/api/video/apri',{method:'POST',body:'{}'}).then(r=>dici(r.copiati&&r.copiati.length?`Cartella aperta · ${r.copiati.length} video nuovi copiati`:`Cartella aperta · ${r.totale} video, dal più recente`))
+  .catch(s=>dici(s===404?'Bit va riavviata una volta (scrivi /riavvia nella sfera): poi la cartella si apre':'Non riesco ad aprire la cartella dei video'))}
+// le cartelline sono nate dopo il tavolo: se nei posti salvati non ci sono ma il tavolo è stato spostato, stanno sul tavolo dov'è adesso
+function sulTavolo(o){const m=MOB.find(m=>m.id==='video'),t=TAVOLO;if(!m||!t||o.video||!t.mosso)return;
+ const r=t.g.rotation.y,c=Math.cos(r),s=Math.sin(r),lx=m.casa.x-t.casa.x,lz=m.casa.z-t.casa.z;m.x=t.x+lx*c+lz*s;m.z=t.z-lx*s+lz*c;m.y=t.y+m.casa.y-t.casa.y;m.g.rotation.y=r}
+function preparaMobili(){
+ S.updateMatrixWorld(true);
+ const P=(id,nome,pezzi,o)=>{try{return mobile(id,nome,pezzi,o)}catch(e){console.warn('oggetto',id,e);return null}};
+ if(!LEGGERA)try{const cv=cartelleVideo();PC.g.updateMatrixWorld(true);P('video','I VIDEO DI BIT · clic: apre la cartella sul desktop, dal più recente',cv,{cosa:apriVideo})}catch(e){console.warn('cartelline dei video',e)}   // prima dell'elenco: così non finiscono dentro il tavolo
+ // quali oggetti si spostano e con che id: BOTTEGA.elenco (video/bottega-oggetti.js), lo stesso che usano i video per metterli
+ // dove li ha messi Aldo (la community con i cartellini, le scatole, il bancone, candela e vasetto, il computer pezzo per pezzo, il tavolo per ultimo)
+ const apriS=()=>apri('sfera');let tv=null;
+ for(const e of BOTTEGA.elenco({goodsNow,jar,book,orb,reg,fan,candle,PC})){
+  const m=P(e.id,e.nome,e.pezzi(),{...e,parti:e.parti&&e.parti(),cosa:e.pc?apriS:e.cosa});if(e.id==='tavolo')tv=m}
+ if(tv){TAVOLO=tv;tv.dove=(x,z)=>postoLibero(x,z,tv.g.rotation.y)}
+ // mobili e muri: tutto quello che è rimasto fermo
+ S.updateMatrixWorld(true);
+ const sol=o=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return null;const s={x0:b.min.x,x1:b.max.x,y0:b.min.y,y1:b.max.y,z0:b.min.z,z1:b.max.z,piano:true};SOLIDI.push(s);return s};
+ S.children.forEach(o=>{if(o.isMesh&&o.visible)sol(o)});                                     // pavimento, muri, scaffali, bancone
+ PAVIMENTO=SOLIDI.filter(s=>Math.abs(s.y1)<.01).sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0]||null;
+ TERRENI=SOLIDI.filter(s=>s.y1>-.01&&s.y1<.2&&(s.x1-s.x0)*(s.z1-s.z0)>1);                     // dove scivolano i mobili: pavimento, strada, marciapiede
+ candle.children.forEach(o=>{if(o.isMesh&&o.visible)sol(o)});                                // la mensola della candela
+ if(!tv)PC.g.children.forEach(o=>{if(o.isMesh&&o.visible)sol(o)});                           // (se il tavolo non è diventato spostabile, almeno è un ostacolo)
+ front.traverse(o=>{if(o.isMesh&&o!==winGlass)sol(o)});                                      // vetrina e porta (ci sono anche quando non si vedono). Il vetro no: così sul davanzale le cose stanno "in vetrina"
+ SG.g.traverse(o=>{if(o.isMesh&&visto(o)){const s=sol(o);if(s&&s.x0>3.45)SOLIDI.pop()}})}    // parete e porta dello sgabuzzino (non la roba dentro)
+try{preparaMobili();caricaPosti()}catch(e){console.warn('oggetti che si spostano',e)}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){annulla();e.preventDefault()}});
+
+// ---------- recitazione dal vivo ----------
+const t0=performance.now()/1000,now=()=>performance.now()/1000-t0;
+let K=[{t:0,e:'happy',ar:'rest',h:[0,0,0]}],talkEnd=0,dingAt=-9,ideaEnd=0,pensa=!!PROVA&&PROVA!=='riposo',spenta=false;
+const posa=(e,ar,h=[0,0,0])=>{const t=now(),c=K.at(-1);if(c.e===e&&c.ar===ar&&String(c.h)===String(h))return;K.push({t,e,ar,h});if(K.length>8)K=K.slice(-8)};
+function saluta(){posa('joy','wave',[0,0,.05]);setTimeout(()=>posa('happy','rest'),1600)}
+function ding(){dingAt=now()}
+function parla(testo){const d=Math.min(9,1.2+testo.length/22);talkEnd=now()+d;ideaEnd=now()+d+1;ding();posa(/!|\?/.test(testo)?'joy':'happy','open');setTimeout(()=>{if(!pensa)posa('happy','rest')},d*1000)}
+setInterval(()=>{if(now()<talkEnd)return;if(pensa){posa(Math.random()<.6?'think':'determined','hands');return}const r=Math.random();posa(r<.5?'happy':r<.75?'neutral':r<.9?'tender':'proud',r<.85?'rest':'hands')},7000);
+
+function frameLoop(){
+ const T=now(),dt=Math.min(.05,T-(frameLoop.t??T));frameLoop.t=T;
+ // Bit va al computer quando lavora (la sfera è occupata) e torna al bancone quando ha finito
+ const meta=pensa?LUNGO:0,verso=Math.sign(meta-cammino),fermo=PROVA==='cammina';
+ if(!fermo&&verso)cammino=verso>0?Math.min(meta,cammino+.95*dt):Math.max(meta,cammino-.95*dt);
+ const cammina=fermo||cammino!==meta,alPC=pensa&&!cammina&&cammino===LUNGO;
+ const [pos,tr]=puntoA(cammino);if(cammina)passo+=dt*8.5;
+ const sw=cammina?Math.sin(passo)*.5:0,dir=tr.b.clone().sub(tr.a).multiplyScalar(fermo?1:verso||1);
+ bit.root.rotation.y=angolo(bit.root.rotation.y,cammina?Math.atan2(dir.x,dir.z):alPC?PC.faccia:0,.14);
+ SG.trema(T-tremaT);   // lo sgabuzzino resta chiuso: al clic la porta sobbalza, come se la roba dentro spingesse
+ bit.root.position.set(pos.x,cammina?Math.abs(Math.cos(passo))*.035:Math.sin(T*2)*.015,pos.z);
+ ANCHE[0].rotation.x=lerp(ANCHE[0].rotation.x,sw,.3);ANCHE[1].rotation.x=lerp(ANCHE[1].rotation.x,-sw,.3);
+ // camera morbida: segue Bit (al bancone o al computer), oppure è libera e resta dove l'ha portata Aldo, anche mentre Bit lavora
+ yaw=lerp(yaw,yawT,.08);pitch=lerp(pitch,pitchT,.08);dist=lerp(dist,distT,.08);if(TASTI.size)tasti(dt);
+ kl=libera?1:kl<.002?0:lerp(kl,0,.06);tgL.lerp(tgLT,.12);
+ const kc=ease(cl(cammino/LUNGO)),tg=tgNow.copy(TGT).lerp(TGT_PC,kc).lerp(tgL,kl),yw=ywNow=yaw+YAW_PC*kc*(1-kl);
+ const dv=V3(Math.sin(yw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yw)*Math.cos(pitch));
+ const P=tg.clone().addScaledVector(dv,Math.max(.3,Math.min(dist,finoAlMuro(tg,dv)-.05)));   // se c'è un muro in mezzo, la camera si avvicina
+ P.x+=Math.sin(T*.4)*.02;P.y+=Math.sin(T*.33+1)*.012;dentroCam(P);C.position.copy(P);C.lookAt(tg);
+ front.visible=P.z<2;   // da dentro la bottega si vedono vetrina e porta; da fuori no, se no coprirebbero tutto
+ // Bit
+ const kv=keyAt(K,T);let [aRx,aR,aLx,aL]=kv.a,[hx,hy,hz]=kv.h;
+ if(kv.wave){aR=2.5+Math.sin(T*9)*.25}
+ const talking=T<talkEnd,mo=talking?cl(.25+.45*Math.abs(Math.sin(T*10.5))*(.6+.4*Math.sin(T*3.7))):0;
+ // dove guarda: dove va, lo schermo, il mouse (o la sfera mentre pensa)
+ if(cammina){hx=.05;hy=0}else if(alPC){hx=.42;hy=Math.sin(T*.7)*.06}
+ else if(pensa){hx+=.28;hy+=.05+Math.sin(T*1.3)*.05}else{hy+=mx*.35;hx+=my*.12}
+ hy+=Math.sin(T*.6)*.03;
+ bit.fR.quaternion.identity();bit.fL.quaternion.identity();
+ if(cammina&&!kv.wave){bit.aR.rotation.set(sw*.7,0,.08);bit.aL.rotation.set(-sw*.7,0,-.08)}            // braccia che dondolano
+ else if(alPC&&!kv.wave){bit.aR.rotation.set(-.28,0,-.2);bit.aL.rotation.set(-.28,0,.2);               // scrive: gomiti piegati, dita che battono
+  bit.fR.rotation.set(-1.12+Math.sin(T*17)*.07,0,0);bit.fL.rotation.set(-1.12+Math.sin(T*15+1.3)*.07,0,0)}
+ else{bit.aR.rotation.set(aRx,0,aR);bit.aL.rotation.set(aLx,0,-aL)}
+ bit.head.rotation.set(lerp(bit.head.rotation.x,hx,.12),lerp(bit.head.rotation.y,hy,.12),lerp(bit.head.rotation.z,hz,.12));
+ faceSet(bit,kv.e,mo,((T+.7)%3.9)<.12);
+ // ciocca: spenta / azzurra pensa / gialla appena ha risposto
+ let c=CI.rest,int=.15;if(pensa){c=CI.think;int=.8+Math.sin(T*4)*.3}else if(T<ideaEnd){c=CI.idea;int=1.1}
+ cioccaMat.color.set(c);cioccaMat.emissive.set(c);cioccaMat.emissiveIntensity=int;cioccaLight.color.set(c);cioccaLight.intensity=int>.5?int*.8:0;
+ // sfera: si accende quando è aperta, quando Bit pensa o parla
+ const glow=Math.max($('#sfera').classList.contains('on')?.55:0,pensa?.9:0,talking?1:0,sopra&&sopra[0]===orb?.4:0);
+ orbGlowV=lerp(orbGlowV,glow,.06);coreM.opacity=.85*orbGlowV;coreM.emissiveIntensity=orbGlowV*(1.3+Math.sin(T*5)*.25+mo);orbCore.rotation.set(T*.8,T*1.1,0);orbLight.intensity=orbGlowV*1.6;aldoFaceM.opacity=0;
+ // registratore
+ const x=T-dingAt,d=x>0&&x<.7?Math.sin(x/.7*Math.PI):0;
+ regBody.position.y=d*.14;regBody.scale.set(1+d*.07,1-d*.05,1+d*.07);disp.material.emissiveIntensity=.6+d*1.5;
+ const rt=d>.12?'DING':'0,00';if(regTex.userData!==rt){regTex.redraw(rt);regTex.userData=rt}regEyes.forEach(e=>e.scale.y=d>.12?.4:1);
+ // computer: schermo (lo vede Bit), lucina del disco e luce dello schermo sul suo viso
+ const fq=Math.floor(T*(alPC?6:1));if(fq!==PC.f){PC.f=fq;PC.disegna(alPC?'lavoro':'riposo',compito,T)}
+ PC.luce.intensity=lerp(PC.luce.intensity,alPC?.9+Math.sin(T*23)*.05:.12,.08);
+ PC.led.emissiveIntensity=pensa?(Math.sin(T*31)*Math.sin(T*7.7)>.1?2.4:.2):.6;
+ BOTTEGA.anima(T);   // oggetti della community che si muovono (l'ologramma di Hugo)
+ // candela, insegna di fronte, passanti
+ flame.scale.y=1+Math.sin(T*13)*.15+Math.sin(T*7.3)*.1;flameLight.intensity=.9+Math.sin(T*11)*.15;
+ const on=Math.floor(T*3)%2;bulbA.emissiveIntensity=on?1.6:.2;bulbB.emissiveIntensity=on?.2:1.6;
+ peds.forEach(q=>{const u=q.userData;let px=u.x0+u.v*T;px=((px+6)%12+12)%12-6;q.position.x=px;q.rotation.y=u.v>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(T*6*Math.abs(u.v)+u.x0)*.5;u.lL.rotation.x=sw;u.lR.rotation.x=-sw});
+ animaMobili();   // oggetti presi in mano, che cadono o che tornano a posto (e il diario che si alza quando ci passi sopra)
+ posFumetti();
+ S.background=SKY;R.render(S,C);
+ requestAnimationFrame(frameLoop)}
+let orbGlowV=0;
+function fit(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=innerWidth/innerHeight>1?38:52;C.updateProjectionMatrix()}
+addEventListener('resize',fit);
+
+// ---------- pannelli ----------
+function apri(id){document.querySelectorAll('.pan').forEach(p=>p.classList.toggle('on',p.id===id&&!p.classList.contains('on')));
+ if(id==='sfera'&&$('#sfera').classList.contains('on')){$('#testo').focus();scorri()}if(id==='diario')caricaDiario()}
+document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('.pan').classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pan').forEach(p=>p.classList.remove('on'))});
+const api=(u,o={})=>fetch(u,{...o,headers:{'X-Token':TOK,'Content-Type':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status));
+
+// ---------- la sfera: stessa conversazione di Telegram ----------
+let visti=0,primo=true;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ora=q=>new Date(q).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function scorri(){const m=$('#msgs');m.scrollTop=m.scrollHeight}
+async function aggiornaChat(){
+ try{const j=await api('/api/chat');spenta=false;
+  if(PROVA)j.occupata=PROVA!=='riposo';   // foto di controllo: Bit resta dov'è
+  if(j.occupata!==pensa){pensa=j.occupata;if(pensa)posa('think','hands');else if(now()>talkEnd)posa('happy','rest')}
+  const ult=j.messaggi.at(-1);compito=pensa&&ult&&ult.chi==='aldo'?ult.testo:'';PC.f=-1;   // va sullo schermo del computer
+  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
+  const nuovi=j.messaggi.slice(visti);
+  if(nuovi.length){$('#msgs').insertAdjacentHTML('beforeend',nuovi.map(m=>`<div class="m ${m.chi}">${esc(m.testo)}<small>${m.chi==='aldo'?'Aldo':'Bit'}${m.da==='bottega'?' · dalla bottega':''} · ${ora(m.quando)}</small></div>`).join(''));
+   visti=j.messaggi.length;scorri();
+   const ultimo=nuovi.filter(m=>m.chi==='bit').at(-1);if(ultimo&&!primo)parla(ultimo.testo)}
+  $('#pensa')?.remove();if(pensa){$('#msgs').insertAdjacentHTML('beforeend','<div class="m bit pensa" id="pensa">sta scrivendo…</div>');scorri()}
+  primo=false}
+ catch(e){spenta=true;const st=$('#stato');st.className='spenta';st.querySelector('span').textContent='Bit è spenta (il bot non risponde)'}}
+async function invia(){const t=$('#testo').value.trim();if(!t)return;$('#testo').value='';
+ try{await api('/api/sfera',{method:'POST',body:JSON.stringify({testo:t})});posa('think','hands');aggiornaChat()}
+ catch(e){$('#testo').value=t;alert('La sfera non risponde: Bit è accesa?')}}
+$('#invia').onclick=invia;
+$('#testo').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();invia()}});
+if(!LEGGERA)setInterval(aggiornaChat,2500);
+
+// ---------- diretta: i pensieri di Bit nei fumetti, il costo, il pulsante ferma ----------
+const ICONA={pensa:'💭',dice:'💬',usa:'🔧',errore:'⚠️',fermata:'✋'};
+const soldi=n=>'$'+(n||0).toFixed(n>=10?1:2).replace('.',',');
+const corto=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+let D={attiva:false,passi:[]},dId=null,dVisti=0,fumOra=0;
+const testa=new THREE.Vector3();
+function posFumetti(){
+ const f=$('#fumetti');if(!f.classList.contains('on'))return;
+ bit.head.getWorldPosition(testa);testa.y+=.12;const dietro=testa.clone().applyMatrix4(C.matrixWorldInverse).z>0;testa.project(C);
+ // di fianco alla testa (a destra se c'è posto, se no a sinistra), con le bollicine verso Bit;
+ // con la camera libera Bit può essere fuori inquadratura: allora i fumetti restano sul bordo dello schermo, dalla sua parte
+ const x=dietro?innerWidth*.06:cl((testa.x+1)/2*innerWidth,0,innerWidth),y=dietro?innerHeight*.5:(1-testa.y)/2*innerHeight,h=f.offsetHeight,w=f.offsetWidth,lato=Math.min(90,innerWidth*.07);
+ const destra=x+lato+w<innerWidth-12;f.classList.toggle('sx',!destra);
+ const left=destra?x+lato:Math.max(10,x-lato-w);
+ f.style.transform=`translate(${Math.round(left)}px,${Math.round(cl(y-h,70,innerHeight-h-60))}px)`}
+// Aldo, 15/12: quando Bit ha finito, i fumetti spariscono dopo 10 secondi.
+// Il timer li ridisegna anche se dalla diretta non cambia più niente (prima restavano lì fino al lavoro dopo).
+const FUMETTI_DOPO=10000;let fumTimer=null;
+function disegnaFumetti(){
+ if(LEGGERA){const f=$('#fumetti');f.classList.toggle('on',pensa);   // sul sito i pensieri non si vedono: un fumetto solo
+  f.innerHTML=pensa?'<div class="f tok">💭 lavorando <b>…</b></div><div class="bolle"><i style="width:14px;height:14px"></i><i style="width:9px;height:9px"></i><i style="width:5px;height:5px"></i></div>':'';return}
+ const f=$('#fumetti'),ultimi=D.passi.slice(-3),resta=D.attiva?1:FUMETTI_DOPO-(Date.now()-new Date(D.fine||0)),fresco=resta>0;
+ clearTimeout(fumTimer);if(fresco&&!D.attiva)fumTimer=setTimeout(disegnaFumetti,resta+50);
+ f.classList.toggle('on',fresco&&(ultimi.length>0||D.pensando));
+ let h=ultimi.map((p,i)=>`<div class="f ${p.tipo}${i<ultimi.length-1?' vecchio':''}">${ICONA[p.tipo]||''} ${esc(corto(p.testo,p.tipo==='pensa'?220:160))}</div>`).join('');
+ if(D.attiva&&D.pensando)h+='<div class="f tok">💭 sto pensando <b>…</b></div>';
+ f.innerHTML=h+'<div class="bolle"><i style="width:14px;height:14px"></i><i style="width:9px;height:9px"></i><i style="width:5px;height:5px"></i></div>';
+ f.querySelectorAll('.f').forEach(b=>b.onclick=()=>apri('diretta'))}
+function disegnaPannello(){
+ const lav=D.compito?`${D.attiva?'Sta lavorando a':'Ultimo lavoro'}: ${esc(D.compito)}`:'Bit non ha ancora lavorato da quando è accesa.';
+ const info=D.inizio?`${D.cervello==='leggero'?'cervello leggero':'cervello forte'} · iniziato ${ora(D.inizio)} · ${D.esatto?'costo':'costo finora ≈'} ${soldi(D.costo)}${D.inCoda?` · in coda: ${D.inCoda}`:''}`:'';
+ $('#compito').innerHTML=lav+(info?`<small>${info}</small>`:'');
+ if(D.id!==dId){dId=D.id;dVisti=0;$('#passi').innerHTML=''}
+ const nuovi=D.passi.slice(dVisti);if(!nuovi.length)return;
+ const giu=$('#passi').scrollHeight-$('#passi').scrollTop-$('#passi').clientHeight<60;
+ $('#passi').insertAdjacentHTML('beforeend',nuovi.map(p=>`<div class="p ${p.tipo}"><span class="ic">${ICONA[p.tipo]||'·'}</span><span class="tx">${esc(p.testo)}</span><small>${new Date(p.quando).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div>`).join(''));
+ dVisti=D.passi.length;if(giu)$('#passi').scrollTop=1e9}
+function disegnaCosto(){
+ $('#cLavoro').textContent=D.attiva?`adesso ${D.esatto?'':'≈ '}${soldi(D.costo)}`:D.compito?`ultimo ${soldi(D.costo)}`:'—';
+ $('#cOggi').textContent=soldi((D.costoOggi||0)+(D.attiva&&!D.esatto?D.costo:0));
+ const L=D.limiti,pc=w=>w&&typeof w.utilization==='number'?Math.round(w.utilization*100)+'%':'?';
+ $('#cLim').textContent=L?`· limite 5h ${pc(L.cinqueOre)} · sett. ${pc(L.settimana)}`:'';
+ $('#ferma').classList.toggle('on',!!D.attiva);
+ $('#fermaSolo').disabled=$('#fermaDici').disabled=false}
+async function aggiornaDiretta(){
+ try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;
+  if(cambiato)disegnaFumetti();disegnaPannello();disegnaCosto()}catch(e){}
+ setTimeout(aggiornaDiretta,D.attiva?1000:2500)}
+async function ferma(testo){
+ if(!D.attiva&&!testo)return;
+ if(!testo&&!confirm('Fermo Bit adesso? Quello che stava facendo resta a metà.'))return;
+ try{await api('/api/ferma',{method:'POST',body:JSON.stringify({testo:testo||''})});$('#correzione').value='';posa('neutral','rest');aggiornaChat()}
+ catch(e){alert('Non riesco a fermarla: Bit è accesa?')}}
+$('#ferma').onclick=()=>ferma('');$('#vedi').onclick=()=>apri('diretta');
+$('#fermaSolo').onclick=()=>ferma('');
+$('#fermaDici').onclick=()=>{const t=$('#correzione').value.trim();if(!t){$('#correzione').focus();return}ferma(t)};
+$('#correzione').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#fermaDici').click()}});
+
+// ---------- il diario (copia locale del foglio Diario del Quaderno) ----------
+const CAMPI=[['successo','Cosa è successo'],['commenti','Commenti migliori'],['idee','Idee del pubblico'],['note','Note di Bit']];
+async function caricaDiario(){
+ try{const j=await api('/api/diario');const g=(j.giorni||[]).slice().reverse();
+  $('#pagine').innerHTML=g.length?g.map(x=>`<div class="g"><div class="d">GIORNO ${esc(x.giorno||'?')} · ${esc(x.data||'')}${x.risposte?` · RISPOSTE DI ALDO: ${esc(x.risposte)}`:''}</div>`+
+   CAMPI.filter(([k])=>x[k]).map(([k,n],i)=>i===0?`<div class="t">${esc(x[k])}</div>`:`<div class="k">${n}</div><div class="v">${esc(x[k])}</div>`).join('')+'</div>').join('')
+   :'<div id="vuoto">Il diario è ancora vuoto…</div>';
+  $('#sync').textContent=j.aggiornato?'Copiato dal Quaderno il '+ora(j.aggiornato):'Mai copiato dal Quaderno'}
+ catch(e){$('#pagine').innerHTML='<div id="vuoto">Non riesco ad aprire il diario: Bit è accesa?</div>'}}
+$('#aggiorna').onclick=async()=>{try{await api('/api/diario/aggiorna',{method:'POST',body:'{}'});$('#sync').textContent='Chiesto a Bit: lo ricopia appena è libera…';
+ const prima=$('#sync').textContent;let n=0;const iv=setInterval(async()=>{n++;const j=await api('/api/diario').catch(()=>null);if(j&&j.aggiornato&&Date.now()-new Date(j.aggiornato)<120000||n>60){clearInterval(iv);caricaDiario()}},5000)}catch(e){}};
+
+// ---------- la lavagna dei numeri (copia di bot/numeri.json): all'avvio quelli scritti in scena.js, poi li rilegge ogni minuto ----------
+// Il bot rilegge Instagram ogni 10 minuti (Aldo, 14/12): qui si ridisegna solo quando i numeri sono cambiati davvero.
+let numeriVisti='';
+async function aggiornaNumeri(){try{const j=await api('/api/numeri');if(!j||!Array.isArray(j.righe))return;
+ const k=JSON.stringify([j.aggiornato,j.righe]);if(k!==numeriVisti){numeriVisti=k;LAV.aggiorna(j)}}catch(e){}}
+if(!LEGGERA){setInterval(aggiornaNumeri,60000);setTimeout(aggiornaNumeri,4000)}
+
+// ---------- la bacheca delle votazioni (copia di bot/votazioni.json): all'avvio quelle scritte in scena.js, poi le rilegge ogni minuto ----------
+// Si ridisegna quando cambiano i voti, e anche a ogni ora nuova ("chiude domani" diventa "chiude oggi"; alle 21:00 il timbro diventa CHIUSA).
+let votiVisti='';
+async function aggiornaVoti(){try{const j=await api('/api/votazioni');if(!j||!Array.isArray(j.attuali))return;
+ const k=JSON.stringify(j)+new Date().toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',hour:'2-digit'});if(k!==votiVisti){votiVisti=k;BAC.aggiorna(j)}}catch(e){}}
+if(!LEGGERA){setInterval(aggiornaVoti,60000);setTimeout(aggiornaVoti,4500)}
+
+// ---------- la versione leggera legge stato.json (lo scrive e lo pubblica bot/sito.mjs): niente pensieri, niente compito, niente costi ----------
+// {aggiornato, versione, lavora, posti, numeri, voti}. Se la pagina pubblicata è cambiata (versione diversa) si ricarica da sola.
+// Se lo stato è vecchio (Bit spenta mentre lavorava) dopo 40 minuti torna "in bottega".
+const STATO_URL=self.BOTTEGA_STATO||'stato.json',STATO_OGNI=20000,STATO_SCADE=40*60000;let postiVisti=null;
+async function aggiornaStato(){
+ try{const j=await fetch(STATO_URL+(STATO_URL.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/STATO_OGNI),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status));
+  if(j.versione&&self.BOTTEGA_VERSIONE&&j.versione!==self.BOTTEGA_VERSIONE&&!PROVA){let gia='';try{gia=sessionStorage.getItem('bottega-versione')}catch(e){}
+   if(gia!==j.versione){try{sessionStorage.setItem('bottega-versione',j.versione)}catch(e){}location.reload();return}}
+  let lav=!!j.lavora&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;if(PROVA)lav=PROVA!=='riposo';
+  if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
+  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
+  const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
+  if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{})}
+  if(j.numeri&&Array.isArray(j.numeri.righe)){const k=JSON.stringify(j.numeri);if(k!==numeriVisti){numeriVisti=k;LAV.aggiorna(j.numeri)}}
+  if(j.voti&&Array.isArray(j.voti.attuali)){const k=JSON.stringify(j.voti)+new Date().toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',hour:'2-digit'});if(k!==votiVisti){votiVisti=k;BAC.aggiorna(j.voti)}}}
+ catch(e){}
+ setTimeout(aggiornaStato,STATO_OGNI)}
+
+// ---------- via ----------
+document.fonts.ready.then(()=>{[plateTex,rTex,jarTex,bookTex].forEach(t=>t.redraw(t===plateTex?'ALDO':t===rTex?'APERTO SEMPRE':t===jarTex?'MANCE':'DIARIO'));BOTTEGA.ridisegna();
+ return Promise.all(['150px "Alfa Slab One"','112px "Satisfy"','700 58px "DM Sans"','900 58px "DM Sans"','700 24px "Pixelify Sans"','700 46px "Caveat"'].map(f=>document.fonts.load(f))).then(()=>{shopTex.redraw();BOTTEGA.ridisegna();PC.f=-1})}).then(()=>{
+ signTex.redraw('APERTO');fit();if(LEGGERA){disegnaFumetti();aggiornaStato()}else{aggiornaChat();aggiornaDiretta()}frameLoop();setTimeout(fotoOk,2500)});
+</script>
+</body>
+</html>
