@@ -148,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="3f5c0ced03";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="2ea69ce540";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=3f5c0ced03"></script>
+<script src="scena.js?v=2ea69ce540"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -533,7 +533,8 @@ function frameLoop(){
   if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
   if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=adesso-ecoDa>4000?0:(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // (più di 4 secondi = la scheda era nascosta: non conta)
      // se va ancora lenta (meno di 38 fotogrammi al secondo) scende di risoluzione
-   if(ms>26&&ecoPR>.8&&!document.hidden){ecoPR=Math.max(.75,ecoPR-.25);R.setPixelRatio(ecoPR);fit()}}}else if(DINAMICI){ecoDa=adesso;ecoN=0}}
+   ecoLente=ms>26&&!document.hidden?ecoLente+1:0;if(ecoLente>=2&&ecoPR>1){ecoLente=0;ecoPR=Math.max(1,ecoPR-.25);R.setPixelRatio(ecoPR);fit()}}}   // due misure lente di fila: un gradino in meno (mai sotto 1)
+  else if(DINAMICI&&adesso>ecoVia){ecoDa=adesso;ecoN=0}}
  S.background=SKY;R.render(S,C);
  requestAnimationFrame(frameLoop)}
 let orbGlowV=0;
@@ -681,8 +682,8 @@ async function aggiornaStato(){
 // 2) le ombre: mappa più piccola, e non si ricalcolano a ogni fotogramma (vedi frameLoop)
 // 3) via le lucine (lampade, registratore, sfera…): restano sole, controluce e ambiente
 // 4) dentro lo sgabuzzino, che è chiuso, non si disegna niente
-// 5) risoluzione al massimo 1,5 volte lo schermo; se va ancora a scatti scende da sola (frameLoop)
-let ombraT=-1e9,DINAMICI=null,ecoPR=1,ecoDa=0,ecoN=0;const FUSI=[],SENZA_INDICE=new WeakMap();
+// 5) risoluzione al massimo 1,5 volte lo schermo; se va ancora a scatti scende da sola fino a 1 (frameLoop)
+let ombraT=-1e9,DINAMICI=null,ecoPR=1,ecoDa=0,ecoN=0,ecoLente=0,ecoVia=Infinity;const FUSI=[],SENZA_INDICE=new WeakMap();
 function alleggerisci(){
  document.body.classList.add('eco');
  const luci=[];S.traverse(o=>{if(o.isPointLight)luci.push(o)});luci.forEach(o=>o.parent.remove(o));hemi.intensity+=.06;
@@ -696,7 +697,7 @@ function alleggerisci(){
  sempre.forEach(g=>g.traverse(o=>{if(o.isMesh)mossi.add(o)}));
  const scatta=()=>{const f=new Map();S.traverse(o=>{if(o.isMesh&&!mossi.has(o))f.set(o,o.matrixWorld.elements.slice())});
   for(const p of foto)for(const [o,e] of f){const q=p.get(o);if(q&&q.some((v,i)=>Math.abs(v-e[i])>1e-5))mossi.add(o)}foto.push(f)};
- setTimeout(scatta,500);setTimeout(scatta,1300);setTimeout(()=>{scatta();DINAMICI=mossi;try{fondi()}catch(e){console.warn('fondi',e);sciogli()}},2100)}
+ setTimeout(scatta,500);setTimeout(scatta,1300);setTimeout(()=>{scatta();DINAMICI=mossi;try{fondi()}catch(e){console.warn('fondi',e);sciogli()}ecoVia=performance.now()+3000},2100)}   // la velocità si misura da 3 secondi dopo
 function sciogli(){for(const f of FUSI){S.remove(f.m);f.m.geometry.dispose();f.pezzi.forEach(o=>o.visible=true)}FUSI.length=0}
 function fondi(){sciogli();S.updateMatrixWorld(true);const G=new Map();
  S.traverse(o=>{if(!o.isMesh||DINAMICI.has(o)||Array.isArray(o.material)||!o.geometry.attributes.position||!visto(o))return;
