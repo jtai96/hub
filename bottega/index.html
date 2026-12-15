@@ -148,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="969c40fb3b";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="3f5c0ced03";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=969c40fb3b"></script>
+<script src="scena.js?v=3f5c0ced03"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -531,7 +531,8 @@ function frameLoop(){
  posFumetti();
  if(ECO){const adesso=performance.now();
   if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
-  if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // se va ancora lenta (meno di 38 fotogrammi al secondo) scende di risoluzione
+  if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=adesso-ecoDa>4000?0:(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // (più di 4 secondi = la scheda era nascosta: non conta)
+     // se va ancora lenta (meno di 38 fotogrammi al secondo) scende di risoluzione
    if(ms>26&&ecoPR>.8&&!document.hidden){ecoPR=Math.max(.75,ecoPR-.25);R.setPixelRatio(ecoPR);fit()}}}else if(DINAMICI){ecoDa=adesso;ecoN=0}}
  S.background=SKY;R.render(S,C);
  requestAnimationFrame(frameLoop)}
@@ -709,7 +710,7 @@ function fondi(){sciogli();S.updateMatrixWorld(true);const G=new Map();
     if(nn){v.fromBufferAttribute(nn,j).applyMatrix3(nm).normalize();N[k*3]=v.x;N[k*3+1]=v.y;N[k*3+2]=v.z}
     if(u){U[k*2]=u.getX(j);U[k*2+1]=u.getY(j)}}});
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.setAttribute('uv',new THREE.BufferAttribute(U,2));
-  const m=new THREE.Mesh(geo,pezzi[0].material);m.castShadow=pezzi[0].castShadow;m.receiveShadow=pezzi[0].receiveShadow;m.raycast=()=>{};   // le scritte al passaggio le trovano i pezzi veri
+  const m=new THREE.Mesh(geo,pezzi[0].material);m.castShadow=pezzi[0].castShadow;m.receiveShadow=pezzi[0].receiveShadow;
   S.add(m);pezzi.forEach(o=>o.visible=false);FUSI.push({m,pezzi})}
  ombraT=-1e9}
 
