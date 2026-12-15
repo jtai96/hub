@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=DM+Sans:wght@500;700;900&family=Caveat:wght@600;700&family=Alfa+Slab+One&family=Satisfy&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1B1730;--sun:#FFD23F;--teal:#29D3C2;--red:#C63B17;--paper:#F6EBCF;--display:'Pixelify Sans',monospace;--body:'DM Sans',system-ui,sans-serif}
-html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--body);overflow:hidden;user-select:none}
-#frame{position:fixed;inset:0;cursor:grab}
+html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#frame{position:fixed;inset:0;cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* touch-action:none = i gesti col dito li gestisce la pagina, non il browser (se no il trascinamento si interrompe) */
 #frame.drag{cursor:grabbing}#frame.punta{cursor:pointer}
 #frame canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #frame canvas:first-child:not(:last-child){display:none}
@@ -148,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="caacec72ba";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d3df18e736";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=caacec72ba"></script>
+<script src="scena.js?v=d3df18e736"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -161,7 +161,9 @@ const QS=new URLSearchParams(location.search),PROVA=QS.get('prova');
 // i ragionamenti non si fanno vedere: nei fumetti metti lavorando"). È questa stessa pagina, con BOTTEGA_LEGGERA acceso da bot/sito.mjs:
 // gli oggetti non si spostano, niente sfera, diario, costi e pensieri; legge solo stato.json (Bit lavora o no, posti, numeri, voti).
 const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('leggera');
- document.querySelector('#hint').innerHTML='In diretta dalla bottega di Bit · <b>trascina</b> per guardarti intorno · <b>rotella</b> per avvicinarti · il <b>barattolo</b> porta alle mance'}
+ document.querySelector('#hint').innerHTML=matchMedia('(pointer:coarse)').matches
+  ?'In diretta dalla bottega di Bit · <b>un dito</b>: guardati intorno · <b>due dita</b>: avvicinati e spostati · <b>doppio tocco</b>: vai lì'
+  :'In diretta dalla bottega di Bit · <b>trascina</b> per guardarti intorno · <b>rotella</b> per avvicinarti · il <b>barattolo</b> porta alle mance'}
 // TELEFONO (Aldo, 15/12: "ottimizza per mobile, ora va molto a scatti"): solo sul sito e solo su telefono o tablet (o con ?eco; ?pieno la spegne).
 // Vedi alleggerisci(), più sotto: pezzi fermi fusi insieme, ombre più leggere e rifatte ogni tanto, niente lucine, risoluzione che scende se serve.
 const ECO=LEGGERA&&!QS.has('pieno')&&(QS.has('eco')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700);
@@ -222,22 +224,43 @@ function tasti(dt){const h=k=>TASTI.has(k)?1:0,v=2.2*dt;
  yawT+=(h('q')-h('e'))*1.6*dt;if(h('r')||h('f')){tgLT.y+=(h('r')-h('f'))*v;dentro(tgLT)}}
 front.traverse(o=>{if(o.isMesh)o.castShadow=false});   // vetrina e porta compaiono quando la camera entra in bottega: non devono cambiare la luce
 frame.addEventListener('contextmenu',e=>e.preventDefault());
-frame.addEventListener('pointerdown',e=>{const pan=e.button===2||e.button===1||e.shiftKey;if(e.button===1)e.preventDefault();if(pan)liberaOn();
+// COL DITO (Aldo, 15/12: "la navigazione fa cagare, non riesco a guardarmi attorno"): un dito = gira · due dita = avvicina/allontana (pizzico)
+// e spostati (trascinandole insieme) · doppio tocco = vai a guardare lì. DITA = le dita sullo schermo; due = il gesto a due dita in corso.
+const DITA=new Map();let due=null,tocco={t:0,x:0,y:0},dito=false;
+const dueDita=()=>{const [a,b]=[...DITA.values()];return{d:Math.max(30,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+function vaiA(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,C);
+ const hit=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));if(!hit)return;liberaOn();
+ if(hit.point.y<.12)tgLT.set(hit.point.x,1.3,hit.point.z);else{tgLT.copy(hit.point);distT=Math.min(distT,1.9)}dentro(tgLT)}
+addEventListener('gesturestart',e=>e.preventDefault());   // iPhone: niente zoom della pagina
+frame.addEventListener('pointerdown',e=>{dito=e.pointerType==='touch';
+ if(dito){DITA.set(e.pointerId,{x:e.clientX,y:e.clientY});try{frame.setPointerCapture(e.pointerId)}catch{}
+  if(DITA.size>=2){if(presa)lascia();drag=null;frame.classList.remove('drag');if(DITA.size===2)due={...dueDita(),dist:distT,tg:null};return}}
+ const pan=e.button===2||e.button===1||e.shiftKey;if(e.button===1)e.preventDefault();if(pan)liberaOn();
  drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,moved:0,pan,tg:tgLT.clone(),m:e.button===0&&!pan?mobileSotto(e):null};frame.setPointerCapture(e.pointerId)});   // m = l'oggetto sotto il dito: trascinando si sposta lui, non la camera
-frame.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
+frame.addEventListener('pointermove',e=>{
+ if(DITA.has(e.pointerId)){DITA.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(due&&DITA.size===2){const g=dueDita();distT=cl(due.dist*due.d/g.d,.8,7);
+   if(!due.tg&&Math.hypot(g.x-due.x,g.y-due.y)>14){liberaOn();due.tg=tgLT.clone();due.x=g.x;due.y=g.y}   // le due dita si spostano insieme: si cammina
+   if(due.tg){tgLT.copy(due.tg);spostaDi(-(g.x-due.x)*dist*.0022,(g.y-due.y)*dist*.003)}return}
+  if(DITA.size>1)return}
+ mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
   if(drag.m){if(drag.moved>5){if(!presa)prendi(drag.m,drag);puntoNuovo={x:e.clientX,y:e.clientY}}}
   else if(drag.pan){tgLT.copy(drag.tg);spostaDi(-dx*dist*.0016,dy*dist*.0022)}
-  else{yawT=drag.yaw-dx*.005;pitchT=cl(drag.pitch+dy*.003,-.3,1.25)}
+  else{const k=dito?1.5:1;yawT=drag.yaw-dx*.005*k;pitchT=cl(drag.pitch+dy*.003*k,-.3,1.25)}   // col dito gira un po' di più: lo schermo è stretto
   if(drag.moved>4)frame.classList.add('drag')}
  hover(e)});
-frame.addEventListener('pointerup',e=>{const d=drag;drag=null;frame.classList.remove('drag');if(presa)lascia();else if(d&&!d.pan&&d.moved<5)click(e)});
-frame.addEventListener('pointercancel',()=>{drag=null;frame.classList.remove('drag');if(presa)lascia()});
+// quando si alza un dito di due: finisce il gesto, e con quello rimasto si continua a girare (senza che conti come un tocco)
+function ditoVia(e){if(!DITA.delete(e.pointerId))return false;if(!due&&DITA.size<1)return false;
+ if(DITA.size<2)due=null;if(DITA.size===1){const p=[...DITA.values()][0];drag={x:p.x,y:p.y,yaw:yawT,pitch:pitchT,moved:99,pan:false,tg:tgLT.clone(),m:null}}return true}
+frame.addEventListener('pointerup',e=>{if(ditoVia(e))return;const d=drag;drag=null;frame.classList.remove('drag');if(presa)lascia();
+ else if(d&&!d.pan&&d.moved<(dito?9:5)){const t=performance.now();
+  if(dito&&t-tocco.t<340&&Math.hypot(e.clientX-tocco.x,e.clientY-tocco.y)<40){tocco.t=0;vaiA(e.clientX,e.clientY)}   // doppio tocco
+  else{tocco={t,x:e.clientX,y:e.clientY};click(e)}}});
+frame.addEventListener('pointercancel',e=>{if(ditoVia(e))return;drag=null;frame.classList.remove('drag');if(presa)lascia()});
 frame.addEventListener('wheel',e=>{if(presa){gira(Math.sign(e.deltaY));return}distT=cl(distT+e.deltaY*.0025,.8,7)},{passive:true});
 const visto=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
-frame.addEventListener('dblclick',e=>{if(performance.now()-ultimaPresa<600)return;pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,C);
- const hit=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));if(!hit)return;liberaOn();
- if(hit.point.y<.12)tgLT.set(hit.point.x,1.3,hit.point.z);else{tgLT.copy(hit.point);distT=Math.min(distT,1.9)}dentro(tgLT)});
+frame.addEventListener('dblclick',e=>{if(dito||performance.now()-ultimaPresa<600)return;vaiA(e.clientX,e.clientY)});   // (col dito il doppio tocco lo riconosce pointerup)
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toLowerCase();
  if(k===' '){if(libera&&e.target.tagName!=='BUTTON'){liberaOff();e.preventDefault()}return}
  if(/^([wasdqerf]|arrow(up|down|left|right))$/.test(k)){TASTI.add(k);if(!/^[qe]$/.test(k))liberaOn();e.preventDefault()}});
@@ -529,7 +552,7 @@ function frameLoop(){
  peds.forEach(q=>{const u=q.userData;let px=u.x0+u.v*T;px=((px+6)%12+12)%12-6;q.position.x=px;q.rotation.y=u.v>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(T*6*Math.abs(u.v)+u.x0)*.5;u.lL.rotation.x=sw;u.lR.rotation.x=-sw});
  animaMobili();   // oggetti presi in mano, che cadono o che tornano a posto (e il diario che si alza quando ci passi sopra)
  posFumetti();
- if(ECO){const adesso=performance.now();
+ if(ECO){const adesso=performance.now();ecoFoto++;
   if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
   if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=adesso-ecoDa>4000?0:(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // (più di 4 secondi = la scheda era nascosta: non conta)
      // se va ancora lenta (meno di 38 fotogrammi al secondo) scende di risoluzione
@@ -669,7 +692,7 @@ async function aggiornaStato(){
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
-  if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO&&DINAMICI)fondi()}
+  if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO)DINAMICI?fondi():misura()}
   if(j.numeri&&Array.isArray(j.numeri.righe)){const k=JSON.stringify(j.numeri);if(k!==numeriVisti){numeriVisti=k;LAV.aggiorna(j.numeri)}}
   if(j.voti&&Array.isArray(j.voti.attuali)){const k=JSON.stringify(j.voti)+new Date().toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',hour:'2-digit'});if(k!==votiVisti){votiVisti=k;BAC.aggiorna(j.voti)}}}
  catch(e){}
@@ -683,7 +706,7 @@ async function aggiornaStato(){
 // 3) via le lucine (lampade, registratore, sfera…): restano sole, controluce e ambiente
 // 4) dentro lo sgabuzzino, che è chiuso, non si disegna niente
 // 5) risoluzione al massimo 1,5 volte lo schermo; se va ancora a scatti scende da sola fino a 1 (frameLoop)
-let ombraT=-1e9,DINAMICI=null,ecoPR=1,ecoDa=0,ecoN=0,ecoLente=0,ecoVia=Infinity;const FUSI=[],SENZA_INDICE=new WeakMap();
+let ombraT=-1e9,DINAMICI=null,ecoPR=1,ecoDa=0,ecoN=0,ecoLente=0,ecoVia=Infinity,ecoPronta=false,ecoFoto=0,misuraN=0;const FUSI=[],SENZA_INDICE=new WeakMap();
 function alleggerisci(){
  document.body.classList.add('eco');
  const luci=[];S.traverse(o=>{if(o.isPointLight)luci.push(o)});luci.forEach(o=>o.parent.remove(o));hemi.intensity+=.06;
@@ -691,14 +714,18 @@ function alleggerisci(){
  peds.forEach(p=>p.traverse(o=>{o.castShadow=false}));   // i passanti camminano sempre: con le ombre rifatte ogni tanto, la loro andrebbe a scatti
  ecoPR=Math.min(1.5,devicePixelRatio||1);R.setPixelRatio(ecoPR);
  S.updateMatrixWorld(true);const b=new THREE.Box3();SG.g.traverse(o=>{if(o.isMesh&&b.setFromObject(o).min.x>3.45)o.visible=false});
- // chi si muove da solo non si fonde: Bit, i passanti, la porta dello sgabuzzino, la vetrina (compare e scompare), registratore e sfera
- // (si muovono al DING), e tutto quello che cambia posto da solo nei primi secondi (fiamma, ologrammi…)
- const mossi=new Set(),foto=[];
+ ecoPronta=true;misura()}
+// chi si muove da solo non si fonde: Bit, i passanti, la porta dello sgabuzzino, la vetrina (compare e scompare), registratore e sfera
+// (si muovono al DING), e tutto quello che cambia posto da solo in un paio di secondi (fiamma, ologrammi…). Si misura con tre fotografie
+// dei posti; se nel frattempo arrivano i posti da stato.json, o la pagina non stava disegnando (scheda nascosta), si rimisura da capo.
+function misura(){if(!ecoPronta)return;const n=++misuraN,f0=ecoFoto,mossi=new Set(),foto=[];DINAMICI=null;sciogli();
  const sempre=[bit.root,SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
  sempre.forEach(g=>g.traverse(o=>{if(o.isMesh)mossi.add(o)}));
  const scatta=()=>{const f=new Map();S.traverse(o=>{if(o.isMesh&&!mossi.has(o))f.set(o,o.matrixWorld.elements.slice())});
   for(const p of foto)for(const [o,e] of f){const q=p.get(o);if(q&&q.some((v,i)=>Math.abs(v-e[i])>1e-5))mossi.add(o)}foto.push(f)};
- setTimeout(scatta,500);setTimeout(scatta,1300);setTimeout(()=>{scatta();DINAMICI=mossi;try{fondi()}catch(e){console.warn('fondi',e);sciogli()}ecoVia=performance.now()+3000},2100)}   // la velocità si misura da 3 secondi dopo
+ const poi=(ms,fa)=>setTimeout(()=>{if(n===misuraN)fa()},ms);
+ poi(500,scatta);poi(1300,scatta);poi(2100,()=>{if(ecoFoto-f0<25){misura();return}   // meno di 25 fotogrammi in due secondi: non stava disegnando
+  scatta();DINAMICI=mossi;try{fondi()}catch(e){console.warn('fondi',e);sciogli()}ecoVia=performance.now()+3000})}   // la velocità si misura da 3 secondi dopo
 function sciogli(){for(const f of FUSI){S.remove(f.m);f.m.geometry.dispose();f.pezzi.forEach(o=>o.visible=true)}FUSI.length=0}
 function fondi(){sciogli();S.updateMatrixWorld(true);const G=new Map();
  S.traverse(o=>{if(!o.isMesh||DINAMICI.has(o)||Array.isArray(o.material)||!o.geometry.attributes.position||!visto(o))return;
