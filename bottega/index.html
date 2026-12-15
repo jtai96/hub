@@ -108,6 +108,8 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
 /* versione leggera (il sito pubblico): niente pannelli, costi e pulsanti */
 .leggera #costo,.leggera #posto,.leggera .pan,.leggera #torna small{display:none!important}
 .leggera #fumetti .f{cursor:default}
+/* telefono: niente sfocature dietro le scritte (costano) */
+.eco .pill{backdrop-filter:none;background:rgba(27,23,48,.93)}
 </style>
 </head>
 <body>
@@ -146,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="45c150cb5c";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="969c40fb3b";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=45c150cb5c"></script>
+<script src="scena.js?v=969c40fb3b"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -160,6 +162,9 @@ const QS=new URLSearchParams(location.search),PROVA=QS.get('prova');
 // gli oggetti non si spostano, niente sfera, diario, costi e pensieri; legge solo stato.json (Bit lavora o no, posti, numeri, voti).
 const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('leggera');
  document.querySelector('#hint').innerHTML='In diretta dalla bottega di Bit · <b>trascina</b> per guardarti intorno · <b>rotella</b> per avvicinarti · il <b>barattolo</b> porta alle mance'}
+// TELEFONO (Aldo, 15/12: "ottimizza per mobile, ora va molto a scatti"): solo sul sito e solo su telefono o tablet (o con ?eco; ?pieno la spegne).
+// Vedi alleggerisci(), più sotto: pezzi fermi fusi insieme, ombre più leggere e rifatte ogni tanto, niente lucine, risoluzione che scende se serve.
+const ECO=LEGGERA&&!QS.has('pieno')&&(QS.has('eco')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700);
 let fotoOk;window.prontaFoto=new Promise(r=>fotoOk=r);
 // cosa si vede: la bottega di oggi, senza i pezzi dei ricordi e dei singoli episodi
 goods.visible=false;goodsNow.visible=true;kid.root.visible=false;aldo.root.visible=false;front.visible=false;shutter.visible=false;
@@ -524,6 +529,10 @@ function frameLoop(){
  peds.forEach(q=>{const u=q.userData;let px=u.x0+u.v*T;px=((px+6)%12+12)%12-6;q.position.x=px;q.rotation.y=u.v>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(T*6*Math.abs(u.v)+u.x0)*.5;u.lL.rotation.x=sw;u.lR.rotation.x=-sw});
  animaMobili();   // oggetti presi in mano, che cadono o che tornano a posto (e il diario che si alza quando ci passi sopra)
  posFumetti();
+ if(ECO){const adesso=performance.now();
+  if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
+  if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // se va ancora lenta (meno di 38 fotogrammi al secondo) scende di risoluzione
+   if(ms>26&&ecoPR>.8&&!document.hidden){ecoPR=Math.max(.75,ecoPR-.25);R.setPixelRatio(ecoPR);fit()}}}else if(DINAMICI){ecoDa=adesso;ecoN=0}}
  S.background=SKY;R.render(S,C);
  requestAnimationFrame(frameLoop)}
 let orbGlowV=0;
@@ -658,16 +667,56 @@ async function aggiornaStato(){
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
-  if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{})}
+  if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO&&DINAMICI)fondi()}
   if(j.numeri&&Array.isArray(j.numeri.righe)){const k=JSON.stringify(j.numeri);if(k!==numeriVisti){numeriVisti=k;LAV.aggiorna(j.numeri)}}
   if(j.voti&&Array.isArray(j.voti.attuali)){const k=JSON.stringify(j.voti)+new Date().toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',hour:'2-digit'});if(k!==votiVisti){votiVisti=k;BAC.aggiorna(j.voti)}}}
  catch(e){}
  setTimeout(aggiornaStato,STATO_OGNI)}
 
+// ---------- telefono: la stessa bottega, ma leggera da disegnare (ECO) ----------
+// Misurato il 15/12: 1.170 pezzi disegnati a ogni fotogramma, più di metà per le ombre. Su un telefono è troppo. Qui:
+// 1) i pezzi che non si muovono da soli si fondono in uno per colore (fondi): da più di mille a un paio di centinaia. I pezzi veri restano,
+//    nascosti: servono ancora per le scritte al passaggio. Se Aldo sposta un oggetto (stato.json) si rifondono.
+// 2) le ombre: mappa più piccola, e non si ricalcolano a ogni fotogramma (vedi frameLoop)
+// 3) via le lucine (lampade, registratore, sfera…): restano sole, controluce e ambiente
+// 4) dentro lo sgabuzzino, che è chiuso, non si disegna niente
+// 5) risoluzione al massimo 1,5 volte lo schermo; se va ancora a scatti scende da sola (frameLoop)
+let ombraT=-1e9,DINAMICI=null,ecoPR=1,ecoDa=0,ecoN=0;const FUSI=[],SENZA_INDICE=new WeakMap();
+function alleggerisci(){
+ document.body.classList.add('eco');
+ const luci=[];S.traverse(o=>{if(o.isPointLight)luci.push(o)});luci.forEach(o=>o.parent.remove(o));hemi.intensity+=.06;
+ R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;sun.shadow.mapSize.set(2048,2048);
+ ecoPR=Math.min(1.5,devicePixelRatio||1);R.setPixelRatio(ecoPR);
+ S.updateMatrixWorld(true);const b=new THREE.Box3();SG.g.traverse(o=>{if(o.isMesh&&b.setFromObject(o).min.x>3.45)o.visible=false});
+ // chi si muove da solo non si fonde: Bit, i passanti, la porta dello sgabuzzino, la vetrina (compare e scompare), registratore e sfera
+ // (si muovono al DING), e tutto quello che cambia posto da solo nei primi secondi (fiamma, ologrammi…)
+ const mossi=new Set(),foto=[];
+ const sempre=[bit.root,SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
+ sempre.forEach(g=>g.traverse(o=>{if(o.isMesh)mossi.add(o)}));
+ const scatta=()=>{const f=new Map();S.traverse(o=>{if(o.isMesh&&!mossi.has(o))f.set(o,o.matrixWorld.elements.slice())});
+  for(const p of foto)for(const [o,e] of f){const q=p.get(o);if(q&&q.some((v,i)=>Math.abs(v-e[i])>1e-5))mossi.add(o)}foto.push(f)};
+ setTimeout(scatta,500);setTimeout(scatta,1300);setTimeout(()=>{scatta();DINAMICI=mossi;try{fondi()}catch(e){console.warn('fondi',e);sciogli()}},2100)}
+function sciogli(){for(const f of FUSI){S.remove(f.m);f.m.geometry.dispose();f.pezzi.forEach(o=>o.visible=true)}FUSI.length=0}
+function fondi(){sciogli();S.updateMatrixWorld(true);const G=new Map();
+ S.traverse(o=>{if(!o.isMesh||DINAMICI.has(o)||Array.isArray(o.material)||!o.geometry.attributes.position||!visto(o))return;
+  const k=o.material.id+'|'+o.castShadow+'|'+o.receiveShadow;if(!G.has(k))G.set(k,[]);G.get(k).push(o)});
+ const v=new THREE.Vector3(),nm=new THREE.Matrix3();
+ for(const pezzi of G.values()){if(pezzi.length<2)continue;
+  const gs=pezzi.map(o=>{let g=SENZA_INDICE.get(o.geometry);if(!g){g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;SENZA_INDICE.set(o.geometry,g)}return g});
+  const n=gs.reduce((t,g)=>t+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let k=0;
+  pezzi.forEach((o,i)=>{const p=gs[i].attributes.position,nn=gs[i].attributes.normal,u=gs[i].attributes.uv;nm.getNormalMatrix(o.matrixWorld);
+   for(let j=0;j<p.count;j++,k++){v.fromBufferAttribute(p,j).applyMatrix4(o.matrixWorld);P[k*3]=v.x;P[k*3+1]=v.y;P[k*3+2]=v.z;
+    if(nn){v.fromBufferAttribute(nn,j).applyMatrix3(nm).normalize();N[k*3]=v.x;N[k*3+1]=v.y;N[k*3+2]=v.z}
+    if(u){U[k*2]=u.getX(j);U[k*2+1]=u.getY(j)}}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.setAttribute('uv',new THREE.BufferAttribute(U,2));
+  const m=new THREE.Mesh(geo,pezzi[0].material);m.castShadow=pezzi[0].castShadow;m.receiveShadow=pezzi[0].receiveShadow;m.raycast=()=>{};   // le scritte al passaggio le trovano i pezzi veri
+  S.add(m);pezzi.forEach(o=>o.visible=false);FUSI.push({m,pezzi})}
+ ombraT=-1e9}
+
 // ---------- via ----------
 document.fonts.ready.then(()=>{[plateTex,rTex,jarTex,bookTex].forEach(t=>t.redraw(t===plateTex?'ALDO':t===rTex?'APERTO SEMPRE':t===jarTex?'MANCE':'DIARIO'));BOTTEGA.ridisegna();
  return Promise.all(['150px "Alfa Slab One"','112px "Satisfy"','700 58px "DM Sans"','900 58px "DM Sans"','700 24px "Pixelify Sans"','700 46px "Caveat"'].map(f=>document.fonts.load(f))).then(()=>{shopTex.redraw();BOTTEGA.ridisegna();PC.f=-1})}).then(()=>{
- signTex.redraw('APERTO');fit();if(LEGGERA){disegnaFumetti();aggiornaStato()}else{aggiornaChat();aggiornaDiretta()}frameLoop();setTimeout(fotoOk,2500)});
+ signTex.redraw('APERTO');if(ECO)try{alleggerisci()}catch(e){console.warn('telefono',e)}fit();if(LEGGERA){disegnaFumetti();aggiornaStato()}else{aggiornaChat();aggiornaDiretta()}frameLoop();setTimeout(fotoOk,2500)});
 </script>
 </body>
 </html>
