@@ -148,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d3df18e736";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="4fdf14b504";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=d3df18e736"></script>
+<script src="scena.js?v=4fdf14b504"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -240,7 +240,7 @@ frame.addEventListener('pointerdown',e=>{dito=e.pointerType==='touch';
 frame.addEventListener('pointermove',e=>{
  if(DITA.has(e.pointerId)){DITA.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(due&&DITA.size===2){const g=dueDita();distT=cl(due.dist*due.d/g.d,.8,7);
-   if(!due.tg&&Math.hypot(g.x-due.x,g.y-due.y)>14){liberaOn();due.tg=tgLT.clone();due.x=g.x;due.y=g.y}   // le due dita si spostano insieme: si cammina
+   if(!due.tg&&Math.hypot(g.x-due.x,g.y-due.y)>22){liberaOn();due.tg=tgLT.clone();due.x=g.x;due.y=g.y}   // le due dita si spostano insieme: si cammina
    if(due.tg){tgLT.copy(due.tg);spostaDi(-(g.x-due.x)*dist*.0022,(g.y-due.y)*dist*.003)}return}
   if(DITA.size>1)return}
  mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
