@@ -148,9 +148,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="2ea69ce540";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="caacec72ba";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=2ea69ce540"></script>
+<script src="scena.js?v=caacec72ba"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -688,6 +688,7 @@ function alleggerisci(){
  document.body.classList.add('eco');
  const luci=[];S.traverse(o=>{if(o.isPointLight)luci.push(o)});luci.forEach(o=>o.parent.remove(o));hemi.intensity+=.06;
  R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;sun.shadow.mapSize.set(2048,2048);
+ peds.forEach(p=>p.traverse(o=>{o.castShadow=false}));   // i passanti camminano sempre: con le ombre rifatte ogni tanto, la loro andrebbe a scatti
  ecoPR=Math.min(1.5,devicePixelRatio||1);R.setPixelRatio(ecoPR);
  S.updateMatrixWorld(true);const b=new THREE.Box3();SG.g.traverse(o=>{if(o.isMesh&&b.setFromObject(o).min.x>3.45)o.visible=false});
  // chi si muove da solo non si fonde: Bit, i passanti, la porta dello sgabuzzino, la vetrina (compare e scompare), registratore e sfera
