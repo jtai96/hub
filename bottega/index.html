@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="891406414f";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="5bdd036ad9";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=891406414f"></script>
+<script src="scena.js?v=5bdd036ad9"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -599,7 +599,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.p
 const api=(u,o={})=>fetch(u,{...o,headers:{'X-Token':TOK,'Content-Type':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status));
 
 // ---------- la sfera: stessa conversazione di Telegram ----------
-let visti=0,primo=true;
+// visti = la chiave dell'ultimo messaggio già mostrato. Il bot manda sempre gli ultimi 120: contarli non basta, oltre 120 la lista
+// resta lunga uguale e la sfera si fermava sui vecchi messaggi (Aldo, 16/12: "la sfera non si aggiorna più… si freezza a vecchi messaggi").
+let visti='',primo=true;
+const chiaveM=m=>`${m.quando}|${m.chi}|${String(m.testo).length}`;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const ora=q=>new Date(q).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function scorri(){const m=$('#msgs');m.scrollTop=m.scrollHeight}
@@ -609,9 +612,10 @@ async function aggiornaChat(){
   if(j.occupata!==pensa){pensa=j.occupata;if(pensa)posa('think','hands');else if(now()>talkEnd)posa('happy','rest')}
   const ult=j.messaggi.at(-1);compito=pensa&&ult&&ult.chi==='aldo'?ult.testo:'';PC.f=-1;   // va sullo schermo del computer
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=statoTesto();
-  const nuovi=j.messaggi.slice(visti);
-  if(nuovi.length){$('#msgs').insertAdjacentHTML('beforeend',nuovi.map(m=>`<div class="m ${m.chi}">${esc(m.testo)}<small>${m.chi==='aldo'?'Aldo':'Bit'}${m.da==='bottega'?' · dalla bottega':''} · ${ora(m.quando)}</small></div>`).join(''));
-   visti=j.messaggi.length;scorri();
+  const ks=j.messaggi.map(chiaveM),i=visti?ks.lastIndexOf(visti):-1;
+  const nuovi=!visti?j.messaggi:i>=0?j.messaggi.slice(i+1):j.messaggi.filter(m=>m.quando>visti.split('|')[0]);   // (se l'ultimo visto è uscito dai 120: quelli dopo la sua ora)
+  if(nuovi.length){$('#msgs').insertAdjacentHTML('beforeend',nuovi.map(m=>`<div class="m ${m.chi}">${esc(m.testo)}<small>${m.chi==='aldo'?'Aldo':'Bit'}${m.da==='bottega'?' · dalla bottega':m.da==='gruppo'?' · nel gruppo':''} · ${ora(m.quando)}</small></div>`).join(''));
+   visti=ks.at(-1);scorri();
    const ultimo=nuovi.filter(m=>m.chi==='bit').at(-1);if(ultimo&&!primo)parla(ultimo.testo)}
   $('#pensa')?.remove();if(pensa){$('#msgs').insertAdjacentHTML('beforeend','<div class="m bit pensa" id="pensa">sta scrivendo…</div>');scorri()}
   primo=false}
