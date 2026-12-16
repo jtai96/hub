@@ -129,6 +129,8 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
 .leggera #fumetti .f{cursor:default}
 /* telefono: niente sfocature dietro le scritte (costano) */
 .eco .pill{backdrop-filter:none;background:rgba(27,23,48,.93)}
+/* foto ricordo (?prova=…&pulita): solo la bottega, senza scritte né pulsanti */
+body.pulita>*:not(#frame){display:none!important}
 </style>
 </head>
 <body>
@@ -168,9 +170,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="5bdd036ad9";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="e9e2ce3a11";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=5bdd036ad9"></script>
+<script src="scena.js?v=e9e2ce3a11"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -186,6 +188,12 @@ const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('le
   :'In diretta dalla bottega di Bit · <b>trascina</b> per guardarti intorno · <b>rotella</b> per avvicinarti · il <b>barattolo</b> porta alle mance'}
 // TELEFONO (Aldo, 15/12: "ottimizza per mobile, ora va molto a scatti"): solo sul sito e solo su telefono o tablet (o con ?eco; ?pieno la spegne).
 // Vedi alleggerisci(), più sotto: pezzi fermi fusi insieme, ombre più leggere e rifatte ogni tanto, niente lucine, risoluzione che scende se serve.
+// FOTO RICORDO (Aldo, 16/12: "una bella foto con Brí vicino al mio quadro, la metto come immagine del gruppo"). Solo con ?prova=…:
+// pulita = niente scritte e pulsanti · bit=x,z,giro = Bit sta lì · faccia=joy,rest = la sua espressione · incamera = guarda in camera, non Brí
+// · bri=posa&bpos=x,y,z = Brí fermo in volo lì (bguarda=x,y,z: dove guarda; se no guarda Bit). La vista "gruppo" in video/scena-app.mjs
+const numeriQS=k=>PROVA&&QS.has(k)?QS.get(k).split(',').map(Number):null;
+if(PROVA&&QS.has('pulita'))document.body.classList.add('pulita');
+const BIT_QUI=numeriQS('bit'),FACCIA=(PROVA&&QS.get('faccia')||'happy,rest').split(','),INCAMERA=!!PROVA&&QS.has('incamera');
 const ECO=LEGGERA&&!QS.has('pieno')&&(QS.has('eco')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700);
 let fotoOk;window.prontaFoto=new Promise(r=>fotoOk=r);
 // cosa si vede: la bottega di oggi, senza i pezzi dei ricordi e dei singoli episodi
@@ -509,7 +517,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 
 // ---------- recitazione dal vivo ----------
 const t0=performance.now()/1000,now=()=>performance.now()/1000-t0;
-let K=[{t:0,e:'happy',ar:'rest',h:[0,0,0]}],talkEnd=0,dingAt=-9,ideaEnd=0,pensa=!!PROVA&&PROVA!=='riposo',spenta=false,usaPC=false,usaId=null;
+let K=[{t:0,e:FACCIA[0],ar:FACCIA[1]||'rest',h:[0,0,0]}],talkEnd=0,dingAt=-9,ideaEnd=0,pensa=!!PROVA&&PROVA!=='riposo',spenta=false,usaPC=false,usaId=null;
 // Aldo, 16/12: "quando non usi le cartelle del mio pc e non lavori mi rispondi semplicemente stando al bancone".
 // Al computer solo quando lavora davvero: dal primo strumento del lavoro (file, comandi, fogli) fino alla fine. Se risponde e basta, pensa e parla dal bancone.
 // (usaPC lo guarda aggiornaDiretta. Il sito leggero sa solo se lavora: lì va al computer come prima.)
