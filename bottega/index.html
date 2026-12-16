@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="f9f477252e";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="6c897d4d8f";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=f9f477252e"></script>
+<script src="scena.js?v=6c897d4d8f"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -607,7 +607,7 @@ async function aggiornaChat(){
   if(PROVA)j.occupata=PROVA!=='riposo';   // foto di controllo: Bit resta dov'è
   if(j.occupata!==pensa){pensa=j.occupata;if(pensa)posa('think','hands');else if(now()>talkEnd)posa('happy','rest')}
   const ult=j.messaggi.at(-1);compito=pensa&&ult&&ult.chi==='aldo'?ult.testo:'';PC.f=-1;   // va sullo schermo del computer
-  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
+  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=statoTesto();
   const nuovi=j.messaggi.slice(visti);
   if(nuovi.length){$('#msgs').insertAdjacentHTML('beforeend',nuovi.map(m=>`<div class="m ${m.chi}">${esc(m.testo)}<small>${m.chi==='aldo'?'Aldo':'Bit'}${m.da==='bottega'?' · dalla bottega':''} · ${ora(m.quando)}</small></div>`).join(''));
    visti=j.messaggi.length;scorri();
@@ -776,6 +776,9 @@ function disegnaCosto(){
  $('#fermaSolo').disabled=$('#fermaDici').disabled=false}
 async function aggiornaDiretta(){
  try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;briSente(D.bri);
+  // ha già usato uno strumento in questo lavoro? Allora va al computer e ci resta fino alla fine (la diretta dà solo gli ultimi 60 passi: per questo resta segnato)
+  const prima=usaPC;if(D.attiva){if(D.id!==usaId){usaId=D.id;usaPC=false}if(D.passi.some(p=>p.tipo==='usa'))usaPC=true}else usaPC=false;
+  if(usaPC!==prima&&!spenta)$('#stato').querySelector('span').textContent=statoTesto();
   if(cambiato)disegnaFumetti();disegnaPannello();disegnaCosto()}catch(e){}
  setTimeout(aggiornaDiretta,D.attiva||(D.bri&&D.bri.attiva)?1000:2500)}
 async function ferma(testo){
@@ -825,7 +828,7 @@ async function aggiornaStato(){
   let lav=!!j.lavora&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;if(PROVA)lav=PROVA!=='riposo';
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
   if(!BRI_PROVA){briLav=!!j.bri&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;briDa='bit'}   // di Brí il sito sa solo se ronza attorno a Bit
-  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
+  const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=statoTesto();
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
   if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO)DINAMICI?fondi():misura()}
   if(j.numeri&&Array.isArray(j.numeri.righe)){const k=JSON.stringify(j.numeri);if(k!==numeriVisti){numeriVisti=k;LAV.aggiorna(j.numeri)}}
