@@ -170,9 +170,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="7bd8ef0bc5";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="a203ba6d97";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=7bd8ef0bc5"></script>
+<script src="scena.js?v=a203ba6d97"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -757,40 +757,47 @@ function briGuardato(){
 // ha il suo stile… in bottega non ci deve essere mai un momento di calma, seppur la coordinatrice rimane Bit") ----------
 // Ciak è la regista (basco e ciak in mano): sta davanti al bancone e inquadra. Feng è la interior designer (matita dietro l'orecchio,
 // rotolo di carta): gira per la bottega, misura, fa un passo indietro. Otto è il magazziniere (berretto e scatolone): c'è, ma il suo
-// lavoro non è ancora deciso, quindi aspetta nel suo angolo. Sono piccole Bit: stesso corpo a metà altezza, colori loro.
+// lavoro non è ancora deciso, quindi aspetta nel suo angolo. Sono piccole Bit bambine: testone, corpicino, arti corti, colori loro.
 // Il lavoro vero lo fanno nel bot (bot/aiutanti.mjs), a turni; qui hanno il corpo. Non stanno mai fermi: anche tra un turno e l'altro
 // camminano e fanno i loro gesti. Cosa fanno lo dice la diretta (D.aiutanti), solo nell'app di Aldo; sul sito arriva "lavora o no"
 // (stato.json) e nei fumetti ci sono solo le loro frasi fisse, mai pensieri. Per le foto di prova: ?aiuto=ciak | feng | tutti.
-const AIUTO_PROVA=QS.get('aiuto')||'',AIUTO_GRANDE=.5,AIUTI={};
+const AIUTO_PROVA=QS.get('aiuto')||'',AIUTO_GRANDE=.55,AIUTI={};
 const AIUTO_STILI={
  ciak:{nome:'CIAK · la regista',maglia:'#2A2238',grembiule:'#B3262E',tasca:'#FFD23F',gambe:'#3A3558',ciocca:'#FF5A5F',lunghi:true,casa:[0,1.5],
   versi:['Motore…','Azione!','Più vicino!','Buona la prima!','Luce, più luce!','Stop! Da capo.','Qui ci vuole un primo piano'],
   posti:[[-1.3,1.45,'inquadra'],[0,1.55,'ciak'],[1.3,1.45,'inquadra'],[2.35,1.15,'pensa'],[-2.2,1.35,'ciak']],guarda:()=>bit.root.position,
   accessori(v,h){const R='#B3262E';box(.74,.1,.6,R,0,.4,-.02,h);box(.5,.09,.42,R,.07,.47,-.05,h);box(.06,.07,.06,INK,.07,.54,-.05,h);
-   const c=grp(v.fR,0,-.5,.12);v.ciak=c;box(.36,.24,.03,INK,0,0,0,c);[-.1,0,.1].forEach(x=>box(.05,.2,.032,'#FFFFFF',x,0,0,c));
+   const c=grp(v.fR,0,-.24,.12);c.scale.setScalar(.85);v.ciak=c;box(.36,.24,.03,INK,0,0,0,c);[-.1,0,.1].forEach(x=>box(.05,.2,.032,'#FFFFFF',x,0,0,c));
    v.batti=grp(c,-.18,.15,0);box(.36,.06,.03,'#FFFFFF',.18,0,0,v.batti);[.08,.2,.3].forEach(x=>box(.05,.062,.032,INK,x,0,0,v.batti))}},
  feng:{nome:'FENG · la interior designer',maglia:'#F3EFE4',grembiule:'#3E8E6B',tasca:'#F6E7B4',gambe:'#8A8FA3',ciocca:'#6FD08C',lunghi:false,casa:[1.7,-1.85],
   versi:['mmh… due dita a sinistra','qui serve aria','così. sì.','il passaggio è libero','un passo indietro e guardo','questo vuole il suo angolo','respira, bottega'],
   posti:[[-.8,-1.85,'misura',-.8,-3],[.6,-1.85,'appunta',.6,-3],[1.7,-1.85,'misura',1.7,-3],[2.6,-.3,'pensa',0,.4],[2.3,1.65,'misura',2.3,3],[-2.8,.45,'appunta',-2,-1.3]],
   accessori(v,h){box(.24,.2,.24,HAIR,0,.5,-.12,h);box(.03,.03,.34,'#FFD23F',.36,.1,.02,h);box(.03,.03,.05,INK,.36,.1,.21,h);
-   const r=grp(v.fL,0,-.42,.06);box(.11,.11,.66,'#FBF6EA',0,0,0,r);box(.12,.12,.07,'#3E8E6B',0,0,0,r)}},
- otto:{nome:'OTTO · il magazziniere (aspetta il suo incarico)',maglia:'#E9E1D0',grembiule:'#8B5E3C',tasca:'#FFD23F',gambe:'#5B6B8A',ciocca:'#FFA23F',lunghi:false,casa:[2.85,-1.7],fermo:true,
+   const r=grp(v.fL,0,-.2,.08);box(.11,.11,.56,'#FBF6EA',0,0,0,r);box(.12,.12,.07,'#3E8E6B',0,0,0,r)}},
+ otto:{nome:'OTTO · il magazziniere (aspetta il suo incarico)',maglia:'#E9E1D0',grembiule:'#8B5E3C',tasca:'#FFD23F',gambe:'#5B6B8A',ciocca:'#FFA23F',lunghi:false,casa:[2.85,-1.7],fermo:true,maschio:true,
   versi:['…','uno scatolone, due scatoloni…','dove lo metto?','aspetto ordini','pesa, eh','il magazzino apre presto'],posti:[],guarda:()=>V3(0,0,-.3),
   accessori(v,h,b){box(.72,.14,.56,'#E8862E',0,.37,-.02,h);box(.5,.04,.26,'#C96A1A',0,.31,.34,h);
-   v.scatola=grp(b,0,1.42,.44);box(.52,.4,.42,'#B98A5A',0,0,0,v.scatola);box(.1,.41,.43,'#E9D9B8',0,0,0,v.scatola)}}};
+   v.scatola=grp(b,0,.74,.5);box(.52,.4,.42,'#B98A5A',0,0,0,v.scatola);box(.1,.41,.43,'#E9D9B8',0,0,0,v.scatola)}}};
 function faiAiutante(id){
  const st=AIUTO_STILI[id],g=grp(S,st.casa[0],0,st.casa[1]),b=grp(g,0,0,0);b.scale.setScalar(AIUTO_GRANDE);
- const v={id,st,g,b,fase:'fa',finoA:1+Math.random()*3,via:[],gesto:st.fermo?'scatola':'pensa',passo:0,lav:false,visto:0,frase:'',fineVista:undefined,versoT:4+Math.random()*10,parlaFino:0,salto:-9,vero:0,gx:0,gz:0};
- v.anche=[-.15,.15].map(x=>{const a=grp(b,x,1.16,0);box(.24,1.04,.24,st.gambe,0,-.52,0,a);box(.28,.12,.34,INK,0,-1.1,.04,a);return a});
- box(.64,.88,.36,st.maglia,0,1.62,0,b);box(.52,1.1,.04,st.grembiule,0,1.31,.19,b);box(.24,.16,.02,st.tasca,0,1.36,.215,b);
- box(.06,.22,.04,st.grembiule,-.2,1.96,.19,b);box(.06,.22,.04,st.grembiule,.2,1.96,.19,b);box(.16,.12,.16,SKIN,0,2.12,0,b);
- v.aL=grp(b,-.39,2.03,0);v.aR=grp(b,.39,2.03,0);[v.aL,v.aR].forEach(a=>{box(.14,.46,.16,st.maglia,0,-.23,0,a);a.userData.fa=grp(a,0,-.46,0);box(.14,.46,.16,SKIN,0,-.23,0,a.userData.fa)});
+ const v={id,st,g,b,fase:'fa',finoA:1+Math.random()*3,via:[],gesto:st.fermo?'scatola':'pensa',passo:0,lav:false,visto:0,frase:'',fineVista:undefined,versoT:4+Math.random()*10,parlaFino:0,salto:-9,vero:0,gx:0,gz:0,fi:Math.random()*6,cade:null,cadeT:5+Math.random()*9};
+ // da bambine (Aldo, 16/12: "ancora più infantili: il corpo circa 1,2 volte la testa in altezza, arti molto corti"): testone,
+ // pancino, gambette e braccine. La testa (coi capelli) è alta .93, tutto il resto 1.12.
+ v.anche=[-.17,.17].map(x=>{const a=grp(b,x,.42,0);box(.26,.32,.28,st.gambe,0,-.16,0,a);box(.3,.12,.38,INK,0,-.36,.05,a);return a});
+ box(.72,.72,.46,st.maglia,0,.76,0,b);box(.56,.6,.04,st.grembiule,0,.7,.24,b);box(.24,.16,.02,st.tasca,0,.66,.265,b);
+ box(.06,.16,.04,st.grembiule,-.2,1.04,.24,b);box(.06,.16,.04,st.grembiule,.2,1.04,.24,b);
+ v.aL=grp(b,-.44,1.02,0);v.aR=grp(b,.44,1.02,0);[v.aL,v.aR].forEach(a=>{box(.17,.24,.19,st.maglia,0,-.12,0,a);a.userData.fa=grp(a,0,-.24,0);box(.17,.2,.19,SKIN,0,-.1,0,a.userData.fa)});
  v.fL=v.aL.userData.fa;v.fR=v.aR.userData.fa;
- const h=grp(b,0,2.42,0);v.head=h;box(.52,.46,.46,SKIN,0,0,0,h);box(.68,.62,.5,HAIR,0,.09,-.04,h);box(.68,.22,.52,HAIR,0,.25,0,h);
+ const h=grp(b,0,1.465,0);h.scale.setScalar(1.5);v.head=h;box(.52,.46,.46,SKIN,0,0,0,h);box(.68,.62,.5,HAIR,0,.09,-.04,h);box(.68,.22,.52,HAIR,0,.25,0,h);
  if(st.lunghi)box(.14,.2,.5,HAIR,-.27,.06,0,h);
  v.cioccaM=mat(st.ciocca,{emissive:st.ciocca,emissiveIntensity:.3});box(.1,.5,.06,v.cioccaM,.25,.135,.275,h);
- v.eL=cuteEye(h,-.11,-.025,.235,.125,.155);v.eR=cuteEye(h,.11,-.025,.235,.125,.155);
- v.mouth=box(.09,.026,.02,'#6E2A38',0,-.16,.236,h);box(.08,.04,.02,'#F7A1A8',-.18,-.1,.236,h);box(.08,.04,.02,'#F7A1A8',.18,-.1,.236,h);
+ if(st.maschio){   // Otto (Aldo: "più maschile negli occhi"): occhi piccoli e scuri, senza ciglia né luccichii grandi, e due sopracciglia spesse
+  v.eL=grp(h,-.115,-.03,.235);v.eR=grp(h,.115,-.03,.235);
+  for(const e of [v.eL,v.eR]){box(.085,.1,.02,'#231A35',0,0,0,e);box(.026,.026,.02,'#FFFFFF',-.018,.025,.006,e)}
+  [-1,1].forEach(k=>{const s=box(.15,.042,.022,HAIR,k*.115,.075,.238,h);s.rotation.z=-k*.13});
+  v.mouth=box(.1,.026,.02,'#6E2A38',.012,-.16,.236,h)}
+ else{v.eL=cuteEye(h,-.115,-.03,.235,.14,.17);v.eR=cuteEye(h,.115,-.03,.235,.14,.17);
+  v.mouth=box(.08,.026,.02,'#6E2A38',0,-.165,.236,h);box(.09,.045,.02,'#F7A1A8',-.19,-.115,.236,h);box(.09,.045,.02,'#F7A1A8',.19,-.115,.236,h)}
  st.accessori(v,h,b);
  v.fum=document.createElement('div');v.fum.className='fumA';document.body.appendChild(v.fum);
  COSE.push([g,st.nome,()=>aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.8)]);
@@ -814,40 +821,55 @@ function aiutoProssimo(v,T){const P=v.st.posti.filter(p=>Math.hypot(p[0]-v.g.pos
  v.finoA=T+2}   // nessun posto raggiungibile adesso (Bit o il tavolo in mezzo): riprova tra poco
 const aiutoP=new THREE.Vector3();
 function aiutiMuovi(T,dt){
- for(const v of Object.values(AIUTI)){const g=v.g,st=v.st,lav=v.lav;let sw=0;
-  if(v.fase==='va'){const m=v.via[0],dx=m.x-g.position.x,dz=m.z-g.position.z,d=Math.hypot(dx,dz),passo=Math.min(d,(lav?.85:.55)*dt);
-   if(d>1e-4){g.position.x+=dx/d*passo;g.position.z+=dz/d*passo;g.rotation.y=angolo(g.rotation.y,Math.atan2(dx,dz),.2)}
-   v.passo+=dt*(lav?15:11);sw=Math.sin(v.passo)*.55;
+ for(const v of Object.values(AIUTI)){const g=v.g,st=v.st,lav=v.lav,fi=v.fi;let sw=0;
+  // Si muovono da bambine (Aldo, 16/12: "movimenti goffi da bambini"): passettini svelti a papera con le braccia larghe, e ogni
+  // tanto inciampano o cadono sul sedere, restano lì un attimo e si rialzano con un saltello.
+  if(v.fase==='va'&&!v.cade&&T>v.cadeT){v.cade={t0:T,seduta:Math.random()<.45};v.cadeT=T+7+Math.random()*13;if(T>v.vero)aiutoDice(v,v.cade.seduta?'ops!':'uh!','pensa',1.3)}
+  let cu=-1,seduta=false;
+  if(v.cade){seduta=v.cade.seduta;cu=(T-v.cade.t0)/(seduta?2:.8);if(cu>=1){if(seduta)v.salto=T;v.cade=null;cu=-1}}
+  if(v.fase==='va'&&cu<0){const m=v.via[0],dx=m.x-g.position.x,dz=m.z-g.position.z,d=Math.hypot(dx,dz),passo=Math.min(d,(lav?.8:.5)*dt);
+   if(d>1e-4){g.position.x+=dx/d*passo;g.position.z+=dz/d*passo;g.rotation.y=angolo(g.rotation.y,Math.atan2(dx,dz)+Math.sin(v.passo*.5)*.12,.2)}
+   v.passo+=dt*(lav?17:13);sw=Math.sin(v.passo)*.8;
    if(d<.02){v.via.shift();if(!v.via.length){v.fase='fa';v.finoA=T+(lav?2+Math.random()*2.5:3.5+Math.random()*5)}}}
-  else{const q=v.gx!==undefined&&v.gx!==0||v.gz?{x:v.gx,z:v.gz}:st.guarda?st.guarda():null;
+  else if(v.fase!=='va'){const q=v.gx!==undefined&&v.gx!==0||v.gz?{x:v.gx,z:v.gz}:st.guarda?st.guarda():null;
    if(q)g.rotation.y=angolo(g.rotation.y,Math.atan2(q.x-g.position.x,q.z-g.position.z),.1);
    if(T>v.finoA&&!st.fermo)aiutoProssimo(v,T)}
-  const va=v.fase==='va',k=.25;g.position.y=va?Math.abs(Math.cos(v.passo))*.02:0;
-  const f=T-v.salto;v.b.position.y=f>0&&f<.45?Math.sin(f/.45*Math.PI)*.35:Math.sin(T*2.2+v.g.position.x)*.012;   // un saltello quando ha finito un turno
-  v.anche[0].rotation.x=lerp(v.anche[0].rotation.x,sw,.3);v.anche[1].rotation.x=lerp(v.anche[1].rotation.x,-sw,.3);
+  const va=v.fase==='va',cammina=va&&cu<0,k=.25;
+  // il corpo: dondola a ogni passo, saltella sul posto quando è ferma, si piega in avanti se inciampa, si siede se cade
+  const f=T-v.salto,salto=f>0&&f<.45?Math.sin(f/.45*Math.PI)*.3:0,ogni=lav?3.2:5.5,ts=(T+fi)%ogni;
+  const saltella=!va&&cu<0&&ts<.5?Math.abs(Math.sin(ts/.25*Math.PI))*.11:0;
+  let giu=0,avanti=0,rollio=cammina?Math.sin(v.passo)*.17:Math.sin(T*1.7+fi)*(st.fermo?.09:.06),gamb=null;
+  if(cu>=0){if(seduta){const s=cu<.12?cu/.12:cu>.88?(1-cu)/.12:1;giu=-.3*s;avanti=-.2*s;gamb=-1.4*s;rollio=Math.sin(T*8)*.05*s}
+   else{avanti=Math.sin(cu*Math.PI)*.75;rollio=0}}
+  g.position.y=cammina?Math.abs(Math.cos(v.passo))*.035:0;
+  v.b.position.y=salto+saltella+giu*AIUTO_GRANDE+Math.sin(T*2.2+fi)*.008;
+  v.b.rotation.z=lerp(v.b.rotation.z,rollio,.3);v.b.rotation.x=lerp(v.b.rotation.x,avanti,.3);
+  v.anche[0].rotation.x=lerp(v.anche[0].rotation.x,gamb!==null?gamb:sw,.3);v.anche[1].rotation.x=lerp(v.anche[1].rotation.x,gamb!==null?gamb:-sw,.3);
   // braccia e testa: [braccio dx x,z · avambraccio dx x · braccio sx x,z · avambraccio sx x · testa x,y]
-  let P=[0,.08,0,0,-.08,0,0,0];const u=Math.sin(T*(lav?5:3)+g.position.x*3);
-  if(va)P=[sw*.7,.08,-.2,-sw*.7,-.08,-.2,.04,0];
+  let P=[0,.3,0,0,-.3,0,0,0];const u=Math.sin(T*(lav?5:3)+g.position.x*3);
+  if(cu>=0)P=seduta?[-.4,.9,-.3,-.4,-.9,-.3,.18,Math.sin(T*6)*.3]:[-2.6,.5,0,-2.6,-.5,0,-.3,0];   // seduta: si guarda attorno stupita · inciampo: braccia in aria
+  else if(va){const fr=Math.sin(v.passo*2)*.14;P=[sw*.45,.85+fr,-.15,-sw*.45,-.85+fr,-.15,.05,Math.sin(v.passo)*.14]}   // braccia larghe, per stare in equilibrio
   else if(v.gesto==='inquadra')P=[-1.35,-.3,-.5,-1.35,.3,-.5,-.08,u*.08];           // le mani a cornice davanti agli occhi
-  else if(v.gesto==='ciak')P=[-1.5+Math.max(0,u)*.25,.1,-.7,0,-.08,0,-.05,.1];      // alza il ciak e lo batte
-  else if(v.gesto==='misura')P=[-1.5,.05,-.05+u*.05,0,-.08,-.15,-.12+u*.04,u*.12];  // braccio teso, pollice su, un occhio chiuso
+  else if(v.gesto==='ciak')P=[-1.5+Math.max(0,u)*.25,.1,-.7,0,-.3,0,-.05,.1];       // alza il ciak e lo batte
+  else if(v.gesto==='misura')P=[-1.5,.05,-.05+u*.05,0,-.3,-.15,-.12+u*.04,u*.12];   // braccio teso, pollice su, un occhio chiuso
   else if(v.gesto==='appunta')P=[-.75,-.25,-1.25+Math.sin(T*16)*.07,-.75,.25,-1.1,.38,0];   // scrive sul rotolo
-  else if(v.gesto==='scatola')P=[-1.05,-.12,-.5,-1.05,.12,-.5,Math.sin(T*.5)*.08,Math.sin(T*.37)*.5];   // regge lo scatolone e si guarda attorno
-  else P=[-.95,-.3,-1.9,0,-.08,-.1,.12,u*.15];                                       // pensa: una mano al mento
+  else if(v.gesto==='scatola')P=[-1.2,-.1,-.3,-1.2,.1,-.3,Math.sin(T*.5)*.08,Math.sin(T*.37)*.5];   // regge lo scatolone e si guarda attorno
+  else P=[-.95,-.3,-1.9,0,-.3,-.1,.12,u*.15];                                        // pensa: una mano al mento
   v.aR.rotation.x=lerp(v.aR.rotation.x,P[0],k);v.aR.rotation.z=lerp(v.aR.rotation.z,P[1],k);v.fR.rotation.x=lerp(v.fR.rotation.x,P[2],k);
   v.aL.rotation.x=lerp(v.aL.rotation.x,P[3],k);v.aL.rotation.z=lerp(v.aL.rotation.z,P[4],k);v.fL.rotation.x=lerp(v.fL.rotation.x,P[5],k);
   v.head.rotation.x=lerp(v.head.rotation.x,P[6],.12);v.head.rotation.y=lerp(v.head.rotation.y,P[7],.12);
+  v.head.rotation.z=lerp(v.head.rotation.z,cammina?-rollio*.7:Math.sin(T*.8+fi)*.15,.1);   // la testa pesa: ciondola di lato
   if(v.batti)v.batti.rotation.z=!va&&v.gesto==='ciak'?Math.max(0,Math.sin(T*(lav?5:3)+g.position.x*3))*.7:lerp(v.batti.rotation.z,0,.3);
-  if(v.scatola)v.scatola.position.y=1.42+Math.max(0,Math.sin(T*.8))*.06;
+  if(v.scatola){v.scatola.position.y=.74+Math.max(0,Math.sin(T*.8))*.05;v.scatola.rotation.z=Math.sin(T*1.3+fi)*.1}
   const batte=((T+v.g.position.x*1.7+9)%4.3)<.12;v.eL.scale.y=v.eR.scale.y=batte?.1:1;if(v.gesto==='misura'&&!va)v.eL.scale.y=.1;
-  v.mouth.scale.y=T<v.parlaFino?1+Math.abs(Math.sin(T*11))*2.2:1;
+  v.mouth.scale.y=T<v.parlaFino?1+Math.abs(Math.sin(T*11))*2.2:cu>=0?3:1;
   v.cioccaM.emissiveIntensity=lav?.9+Math.sin(T*4+g.position.x)*.3:.3;
   if(T>v.versoT&&now()>v.vero){v.versoT=T+(lav?7:11)+Math.random()*(lav?8:16);aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.6)}}}
 function aiutoDice(v,testo,tipo='pensa',sec=3){const el=document.createElement('div');el.className='f '+tipo;el.textContent=testo;v.fum.appendChild(el);
  while(v.fum.children.length>2)v.fum.firstChild.remove();v.parlaFino=now()+Math.min(sec,2.5);
  setTimeout(()=>el.classList.add('via'),sec*1000);setTimeout(()=>el.remove(),sec*1000+520)}
 function posFumettiA(){for(const v of Object.values(AIUTI)){const f=v.fum;if(!f.children.length)continue;
- v.head.getWorldPosition(aiutoP);aiutoP.y+=.3;const dietro=aiutoP.clone().applyMatrix4(C.matrixWorldInverse).z>0;aiutoP.project(C);
+ v.head.getWorldPosition(aiutoP);aiutoP.y+=.42;const dietro=aiutoP.clone().applyMatrix4(C.matrixWorldInverse).z>0;aiutoP.project(C);
  const x=(aiutoP.x+1)/2*innerWidth,y=(1-aiutoP.y)/2*innerHeight,h=f.offsetHeight;f.style.opacity=dietro?0:1;
  f.style.transform=`translate(${Math.round(cl(x+10,6,innerWidth-206))}px,${Math.round(cl(y-h-4,56,innerHeight-h-40))}px)`}}
 // dalla diretta (solo nell'app di Aldo): lo strumento che usano, i pensieri una frase alla volta, e alla fine cosa hanno fatto
