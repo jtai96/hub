@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="22646b93c2";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="131ccecabd";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=22646b93c2"></script>
+<script src="scena.js?v=131ccecabd"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -691,7 +691,7 @@ function posFumettiB(){const f=$('#fumettiB');if(!f.children.length)return;
  const x=(briP.x+1)/2*innerWidth,y=(1-briP.y)/2*innerHeight,h=f.offsetHeight;f.style.opacity=dietro?0:1;
  f.style.transform=`translate(${Math.round(cl(x+14,6,innerWidth-206))}px,${Math.round(cl(y-h-6,56,innerHeight-h-40))}px)`}
 // dalla diretta (solo nell'app di Aldo): i pensieri di Brí a pezzetti, una frase finita alla volta; alla fine quello che risponde a Bit
-let briId=null,briUltima='',briAttrezzo=-1,briUltimoId;
+let briId=null,briUltima='',briAttrezzo=-1,briUltimoId,briVeroFino=0;   // briVeroFino: fino a quando resta l'ultimo fumetto vero (i versi non contano: un pensiero li scavalca)
 function briFrase(p){const t=p.testo.replace(/\s+/g,' ').trim(),fr=t.match(/[^.!?…:;]+[.!?…:;]+/g)||[];
  const resto=t.slice(fr.join('').length).trim();return ((!p.aperto&&resto)||fr.at(-1)||'').trim()}   // l'ultima frase finita (quella che sta scrivendo no)
 function briSente(b){
@@ -700,8 +700,8 @@ function briSente(b){
   if(b.id!==briId){briId=b.id;briUltima='';briAttrezzo=-1;if(b.da==='bit')briDice('bzz?','pensa',2.5)}
   briLav=true;briDa=b.da||'aldo';
   const a=b.passi.filter(x=>x.tipo==='usa'&&x.n>briAttrezzo).at(-1),p=b.passi.filter(x=>x.tipo==='pensa').at(-1);   // (il bot guarda ogni secondo e mezzo: uno strumento può essere già passato)
-  if(a){briAttrezzo=a.n;briDice('🔧 '+(BRI_ATTREZZI[a.testo]||a.testo),'usa',3)}
-  else if(p&&now()>briFumFino+2){const fr=briFrase(p);if(fr&&fr!==briUltima){briUltima=fr;briDice('💭 '+corto(fr,96),'pensa',4.5)}}}
+  if(a){briAttrezzo=a.n;briDice('🔧 '+(BRI_ATTREZZI[a.testo]||a.testo),'usa',3);briVeroFino=now()+3}
+  else if(p&&now()>briVeroFino+1.5){const fr=briFrase(p);if(fr&&fr!==briUltima){briUltima=fr;briDice('💭 '+corto(fr,96),'pensa',4.5);briVeroFino=now()+4.5}}}
  else briLav=false;
  const u=b.ultimo;
  if(u&&u.id!==briUltimoId){const primo=briUltimoId===undefined;briUltimoId=u.id;   // (all'apertura dell'app l'ultimo lavoro non si ridice)
