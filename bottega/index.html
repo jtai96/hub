@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="7bac412466";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="a2647d2359";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=7bac412466"></script>
+<script src="scena.js?v=a2647d2359"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -666,7 +666,7 @@ function briMuovi(T,dt){
   briMeta.x=cl(briMeta.x,-2.9,2.9);briMeta.y=cl(briMeta.y,1.1,3.5);briMeta.z=cl(briMeta.z,briTesta.z-.9,2.5);briGuarda.copy(briTesta)}
  else if(briFiore){briGuarda.set(0,.66,0);briFiore.g.localToWorld(briGuarda);
   if(lav)briMeta.set(0,.72,.25).add(briOff);   // pensa per conto suo (gli ha scritto Aldo): a scatti sopra i fiori
-  else{beve=true;briMeta.set(0,.66,.335+Math.pow(Math.max(0,Math.sin(T*1.1)),8)*.07)}   // davanti al fiore, il becco dentro; ogni tanto un niente indietro
+  else{beve=true;briMeta.set(0,.63,.335+Math.pow(Math.max(0,Math.sin(T*1.1)),8)*.07)}   // davanti al fiore, il becco dentro; ogni tanto un niente indietro
   briFiore.g.localToWorld(briMeta)}
  else{briMeta.set(-.5,1.5,.9);briGuarda.set(-.5,1.3,.62)}   // senza fiori: sospeso sopra il diario
  if(!briPrima){briPrima=true;g.position.copy(briMeta)}
