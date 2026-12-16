@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="2a173e56c5";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="4c1f65397b";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=2a173e56c5"></script>
+<script src="scena.js?v=4c1f65397b"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -624,7 +624,7 @@ if(!LEGGERA)setInterval(aggiornaChat,2500);
 // quando lavora per Bit le vola attorno alla testa. Cosa fa lo dice il bot nella diretta (D.bri); sul sito pubblico arriva solo
 // "ronza o no" (stato.json) e nei fumetti ci sono solo versi: i suoi pensieri e le sue risposte, come quelli di Bit, lì non si vedono.
 // Per le foto di prova: ?bri=bit (attorno a Bit) o ?bri=aldo (pensa per conto suo sopra i fiori).
-const BRI_PROVA=QS.get('bri')||'',BRI_GRANDE=1.7;
+const BRI_PROVA=QS.get('bri')||'',BRI_GRANDE=2;
 const BRI=(()=>{
  const g=grp(S,0,0,0),c=grp(g,0,0,0);c.scale.setScalar(BRI_GRANDE);   // g = dove sta e dove guarda (il becco verso +z) · c = il corpo, che si inclina
  const m=(col,o)=>mat(col,Object.assign({roughness:.45,metalness:.2},o));
@@ -651,7 +651,7 @@ function briCasa(T){
 function briMuovi(T,dt){
  const g=BRI.g,lav=briLav||T<briResta,daBit=lav&&briDa!=='aldo';let guarda=null;
  if(daBit){bit.head.getWorldPosition(briTesta);   // attorno alla testa di Bit, ovunque sia (bancone, strada, computer)
-  briAng+=dt*(1.25+Math.sin(T*.6)*.45);const r=.52+Math.sin(T*.9)*.07;
+  briAng+=dt*(1.25+Math.sin(T*.6)*.45);const r=.62+Math.sin(T*.9)*.07;
   briMeta.set(briTesta.x+Math.sin(briAng)*r,briTesta.y+.02+Math.sin(T*1.6)*.14,briTesta.z+Math.cos(briAng)*r);
   if(T<briFumFino)guarda=briTesta}   // mentre dice qualcosa guarda lei
  else{briCasa(T);guarda=briGuarda;if(lav)briMeta.y+=.32}   // se pensa per conto suo (gli ha scritto Aldo) si alza sopra i fiori
