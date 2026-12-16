@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="f840e3dc23";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="f9f477252e";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=f840e3dc23"></script>
+<script src="scena.js?v=f9f477252e"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -509,7 +509,12 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 
 // ---------- recitazione dal vivo ----------
 const t0=performance.now()/1000,now=()=>performance.now()/1000-t0;
-let K=[{t:0,e:'happy',ar:'rest',h:[0,0,0]}],talkEnd=0,dingAt=-9,ideaEnd=0,pensa=!!PROVA&&PROVA!=='riposo',spenta=false;
+let K=[{t:0,e:'happy',ar:'rest',h:[0,0,0]}],talkEnd=0,dingAt=-9,ideaEnd=0,pensa=!!PROVA&&PROVA!=='riposo',spenta=false,usaPC=false,usaId=null;
+// Aldo, 16/12: "quando non usi le cartelle del mio pc e non lavori mi rispondi semplicemente stando al bancone".
+// Al computer solo quando lavora davvero: dal primo strumento del lavoro (file, comandi, fogli) fino alla fine. Se risponde e basta, pensa e parla dal bancone.
+// (usaPC lo guarda aggiornaDiretta. Il sito leggero sa solo se lavora: lì va al computer come prima.)
+const alLavoro=()=>pensa&&(usaPC||LEGGERA||!!PROVA);
+const statoTesto=()=>pensa?(alLavoro()?'Bit lavora al computer…':'Bit pensa al bancone…'):'Bit è in bottega';
 const posa=(e,ar,h=[0,0,0])=>{const t=now(),c=K.at(-1);if(c.e===e&&c.ar===ar&&String(c.h)===String(h))return;K.push({t,e,ar,h});if(K.length>8)K=K.slice(-8)};
 function saluta(){posa('joy','wave',[0,0,.05]);setTimeout(()=>posa('happy','rest'),1600)}
 function ding(){dingAt=now()}
@@ -518,10 +523,10 @@ setInterval(()=>{if(now()<talkEnd)return;if(pensa){posa(Math.random()<.6?'think'
 
 function frameLoop(){
  const T=now(),dt=Math.min(.05,T-(frameLoop.t??T));frameLoop.t=T;
- // Bit va al computer quando lavora (la sfera è occupata) e torna al bancone quando ha finito
- const meta=pensa?LUNGO:0,verso=Math.sign(meta-cammino),fermo=PROVA==='cammina';
+ // Bit va al computer quando lavora davvero (usa uno strumento) e torna al bancone quando ha finito; se risponde e basta resta al bancone
+ const vaPC=alLavoro(),meta=vaPC?LUNGO:0,verso=Math.sign(meta-cammino),fermo=PROVA==='cammina';
  if(!fermo&&verso)cammino=verso>0?Math.min(meta,cammino+.95*dt):Math.max(meta,cammino-.95*dt);
- const cammina=fermo||cammino!==meta,alPC=pensa&&!cammina&&cammino===LUNGO;
+ const cammina=fermo||cammino!==meta,alPC=vaPC&&!cammina&&cammino===LUNGO;
  const [pos,tr]=puntoA(cammino);if(cammina)passo+=dt*8.5;
  const sw=cammina?Math.sin(passo)*.5:0,dir=tr.b.clone().sub(tr.a).multiplyScalar(fermo?1:verso||1);
  bit.root.rotation.y=angolo(bit.root.rotation.y,cammina?Math.atan2(dir.x,dir.z):alPC?PC.faccia:0,.14);
@@ -565,7 +570,7 @@ function frameLoop(){
  // computer: schermo (lo vede Bit), lucina del disco e luce dello schermo sul suo viso
  const fq=Math.floor(T*(alPC?6:1));if(fq!==PC.f){PC.f=fq;PC.disegna(alPC?'lavoro':'riposo',compito,T)}
  PC.luce.intensity=lerp(PC.luce.intensity,alPC?.9+Math.sin(T*23)*.05:.12,.08);
- PC.led.emissiveIntensity=pensa?(Math.sin(T*31)*Math.sin(T*7.7)>.1?2.4:.2):.6;
+ PC.led.emissiveIntensity=vaPC?(Math.sin(T*31)*Math.sin(T*7.7)>.1?2.4:.2):.6;
  BOTTEGA.anima(T);   // oggetti della community che si muovono (l'ologramma di Hugo)
  // candela, insegna di fronte, passanti
  flame.scale.y=1+Math.sin(T*13)*.15+Math.sin(T*7.3)*.1;flameLight.intensity=.9+Math.sin(T*11)*.15;
