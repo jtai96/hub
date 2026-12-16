@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="dcedb4d790";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="ffeac142ac";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=dcedb4d790"></script>
+<script src="scena.js?v=ffeac142ac"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -697,11 +697,11 @@ function briFrase(p){const t=p.testo.replace(/\s+/g,' ').trim(),fr=t.match(/[^.!
 function briSente(b){
  if(BRI_PROVA||!b)return;
  if(b.attiva){
-  if(b.id!==briId){briId=b.id;briUltima='';briAttrezzo=-1;briAng=Math.random()*6;if(b.da==='bit')briDice('bzz?','pensa',2.5)}
+  if(b.id!==briId){briId=b.id;briUltima='';briAttrezzo=-1;if(b.da==='bit')briDice('bzz?','pensa',2.5)}
   briLav=true;briDa=b.da||'aldo';
-  const p=b.passi.at(-1);
-  if(p&&p.tipo==='usa'&&p.n>briAttrezzo){briAttrezzo=p.n;briDice('🔧 '+(BRI_ATTREZZI[p.testo]||p.testo),'usa',3)}
-  else if(p&&p.tipo==='pensa'&&now()>briFumFino+2){const fr=briFrase(p);if(fr&&fr!==briUltima){briUltima=fr;briDice('💭 '+corto(fr,96),'pensa',4.5)}}}
+  const a=b.passi.filter(x=>x.tipo==='usa'&&x.n>briAttrezzo).at(-1),p=b.passi.filter(x=>x.tipo==='pensa').at(-1);   // (il bot guarda ogni secondo e mezzo: uno strumento può essere già passato)
+  if(a){briAttrezzo=a.n;briDice('🔧 '+(BRI_ATTREZZI[a.testo]||a.testo),'usa',3)}
+  else if(p&&now()>briFumFino+2){const fr=briFrase(p);if(fr&&fr!==briUltima){briUltima=fr;briDice('💭 '+corto(fr,96),'pensa',4.5)}}}
  else briLav=false;
  const u=b.ultimo;
  if(u&&u.id!==briUltimoId){const primo=briUltimoId===undefined;briUltimoId=u.id;   // (all'apertura dell'app l'ultimo lavoro non si ridice)
