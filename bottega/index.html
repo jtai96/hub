@@ -170,9 +170,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="a203ba6d97";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="811dae5cc2";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=a203ba6d97"></script>
+<script src="scena.js?v=811dae5cc2"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -824,7 +824,7 @@ function aiutiMuovi(T,dt){
  for(const v of Object.values(AIUTI)){const g=v.g,st=v.st,lav=v.lav,fi=v.fi;let sw=0;
   // Si muovono da bambine (Aldo, 16/12: "movimenti goffi da bambini"): passettini svelti a papera con le braccia larghe, e ogni
   // tanto inciampano o cadono sul sedere, restano lì un attimo e si rialzano con un saltello.
-  if(v.fase==='va'&&!v.cade&&T>v.cadeT){v.cade={t0:T,seduta:Math.random()<.45};v.cadeT=T+7+Math.random()*13;if(T>v.vero)aiutoDice(v,v.cade.seduta?'ops!':'uh!','pensa',1.3)}
+  if(v.fase==='va'&&!v.cade&&T>v.cadeT){v.cade={t0:T,seduta:Math.random()<.45};v.cadeT=T+11+Math.random()*16;if(T>v.vero)aiutoDice(v,v.cade.seduta?'ops!':'uh!','pensa',1.3)}
   let cu=-1,seduta=false;
   if(v.cade){seduta=v.cade.seduta;cu=(T-v.cade.t0)/(seduta?2:.8);if(cu>=1){if(seduta)v.salto=T;v.cade=null;cu=-1}}
   if(v.fase==='va'&&cu<0){const m=v.via[0],dx=m.x-g.position.x,dz=m.z-g.position.z,d=Math.hypot(dx,dz),passo=Math.min(d,(lav?.8:.5)*dt);
