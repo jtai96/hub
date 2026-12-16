@@ -170,9 +170,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="03c60928b5";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d04669cb61";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=03c60928b5"></script>
+<script src="scena.js?v=d04669cb61"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -194,6 +194,7 @@ const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('le
 const numeriQS=k=>PROVA&&QS.has(k)?QS.get(k).split(',').map(Number):null;
 if(PROVA&&QS.has('pulita'))document.body.classList.add('pulita');
 const BIT_QUI=numeriQS('bit'),FACCIA=(PROVA&&QS.get('faccia')||'happy,rest').split(','),INCAMERA=!!PROVA&&QS.has('incamera');
+if(PROVA&&QS.has('lucealdo'))photo.traverse(o=>{if(o.isMesh)o.receiveShadow=false});   // lucealdo = sul quadro di Aldo niente ombre: tutto in luce
 const ECO=LEGGERA&&!QS.has('pieno')&&(QS.has('eco')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700);
 let fotoOk;window.prontaFoto=new Promise(r=>fotoOk=r);
 // cosa si vede: la bottega di oggi, senza i pezzi dei ricordi e dei singoli episodi
