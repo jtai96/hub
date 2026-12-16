@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="38d6724a47";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="dcedb4d790";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=38d6724a47"></script>
+<script src="scena.js?v=dcedb4d790"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -678,7 +678,7 @@ function briMuovi(T,dt){
  BRI.c.position.y=(1-k)*Math.sin(T*9)*.008;BRI.c.rotation.z=f>0&&f<.7?f/.7*Math.PI*2:(1-k)*Math.sin(T*2.1)*.06;
  // le ali: in volo battono fortissimo; da posato si chiudono lungo il corpo, con un fremito ogni tanto
  const fremito=Math.pow(Math.max(0,Math.sin(T*.8+1)),30);
- BRI.ali.forEach((a,i)=>{const q=i?1:-1;a.rotation.z=q*lerp(Math.sin(T*62+i*.4),-.25+fremito*Math.sin(T*50)*.5,k);a.rotation.y=-q*1.25*k});
+ BRI.ali.forEach((a,i)=>{const q=i?1:-1;a.rotation.z=q*lerp(Math.sin(T*62+i*.4),-.25+fremito*Math.sin(T*50)*.5,k);a.rotation.y=q*1.25*k});
  BRI.coda.rotation.x=.35+Math.sin(T*3)*.12*(1-k)-.3*k;
  if(lav&&T>briFumT)briDice(briVerso(),'pensa',2.6)}   // se non c'è altro da dire, ogni tanto un verso
 function briDice(testo,tipo='pensa',sec=4.5){
