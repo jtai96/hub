@@ -170,9 +170,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d04669cb61";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="54fbf6c063";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=d04669cb61"></script>
+<script src="scena.js?v=54fbf6c063"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -192,7 +192,7 @@ const LEGGERA=!!self.BOTTEGA_LEGGERA;if(LEGGERA){document.body.classList.add('le
 // pulita = niente scritte e pulsanti · bit=x,z,giro = Bit sta lì · faccia=joy,rest = la sua espressione · incamera = guarda in camera, non Brí
 // · bri=posa&bpos=x,y,z = Brí fermo in volo lì (bguarda=x,y,z: dove guarda; se no guarda Bit). La vista "gruppo" in video/scena-app.mjs
 const numeriQS=k=>PROVA&&QS.has(k)?QS.get(k).split(',').map(Number):null;
-if(PROVA&&QS.has('pulita'))document.body.classList.add('pulita');
+const RICORDO=!!PROVA&&QS.has('pulita');if(RICORDO)document.body.classList.add('pulita');   // (nelle foto ricordo Bit non sbatte le palpebre: vedi faceSet)
 const BIT_QUI=numeriQS('bit'),FACCIA=(PROVA&&QS.get('faccia')||'happy,rest').split(','),INCAMERA=!!PROVA&&QS.has('incamera');
 if(PROVA&&QS.has('lucealdo'))photo.traverse(o=>{if(o.isMesh)o.receiveShadow=false});   // lucealdo = sul quadro di Aldo niente ombre: tutto in luce
 const ECO=LEGGERA&&!QS.has('pieno')&&(QS.has('eco')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700);
@@ -567,7 +567,7 @@ function frameLoop(){
   bit.fR.rotation.set(-1.12+Math.sin(T*17)*.07,0,0);bit.fL.rotation.set(-1.12+Math.sin(T*15+1.3)*.07,0,0)}
  else{bit.aR.rotation.set(aRx,0,aR);bit.aL.rotation.set(aLx,0,-aL)}
  bit.head.rotation.set(lerp(bit.head.rotation.x,hx,.12),lerp(bit.head.rotation.y,hy,.12),lerp(bit.head.rotation.z,hz,.12));
- faceSet(bit,kv.e,mo,((T+.7)%3.9)<.12);
+ faceSet(bit,kv.e,mo,!RICORDO&&((T+.7)%3.9)<.12);
  // ciocca: spenta / azzurra pensa / gialla appena ha risposto
  let c=CI.rest,int=.15;if(pensa){c=CI.think;int=.8+Math.sin(T*4)*.3}else if(T<ideaEnd){c=CI.idea;int=1.1}
  cioccaMat.color.set(c);cioccaMat.emissive.set(c);cioccaMat.emissiveIntensity=int;cioccaLight.color.set(c);cioccaLight.intensity=int>.5?int*.8:0;
