@@ -84,9 +84,21 @@ html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--b
 /* costo e pulsante ferma */
 #costo{top:16px;right:16px;padding:9px 12px 9px 14px;display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:rgba(255,255,255,.8);transition:right .35s}
 body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
-#costo b{color:var(--sun);font:900 15px var(--body)}
-#costo .sep{opacity:.3}
-#costo .lim{font-weight:700;opacity:.75}
+/* le barre dell'utilizzo: una per ogni limite che dà Claude (5 ore, settimana, Fable…). Verde, gialla dal 60%, rossa dall'85% */
+#costo .lim{display:flex;gap:13px;align-items:center}
+#costo .vuoto{opacity:.6}
+#costo .barra{display:flex;flex-direction:column;gap:5px;min-width:76px;cursor:default}
+#costo .barra .et{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 10px var(--body);letter-spacing:.06em;text-transform:uppercase;line-height:1}
+#costo .barra .et i{font-style:normal;opacity:.7}
+#costo .barra .et b{font:900 12px var(--body);color:#fff;letter-spacing:0}
+#costo .barra .tr{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+#costo .barra .pi{display:block;position:relative;overflow:hidden;height:100%;width:0;border-radius:99px;background:var(--teal);transition:width .9s cubic-bezier(.2,.8,.2,1),background .4s}
+#costo .barra.alto .pi{background:var(--sun)}
+#costo .barra.pieno .pi{background:#E5484D}
+#costo .barra.alto .et b{color:var(--sun)}#costo .barra.pieno .et b{color:#FF8A8D}
+#costo.vivo .barra .tr{position:relative}
+#costo.vivo .barra .tr::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:scorre 1.8s infinite}   /* mentre Bit lavora le barre "caricano" */
+@keyframes scorre{to{transform:translateX(100%)}}
 #ferma{display:none;background:#E5484D;color:#fff}
 #ferma.on{display:inline-block;animation:pulse 1s infinite alternate}
 #vedi{background:rgba(255,255,255,.12);color:#fff}
@@ -120,8 +132,8 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
 <button id="posto" class="btn" onclick="tuttoAPosto()" title="Rimette ogni oggetto dov'era all'inizio. Ctrl+Z annulla solo l'ultima mossa.">↩ Rimetti tutto a posto<small>Ctrl+Z: ultima mossa</small></button>
 <div id="tip"></div>
 <div id="fumetti"></div>
-<div id="costo" class="pill" title="Costo calcolato sui prezzi API di Opus 5.5. Con l'abbonamento Claude non paghi questi dollari: consumi la percentuale dei limiti (5 ore e settimana).">
-  <span>⚡ <span id="cLavoro">—</span></span><span class="sep">|</span><span>oggi <b id="cOggi">$0,00</b></span><span class="lim" id="cLim"></span>
+<div id="costo" class="pill">
+  <span class="lim" id="cLim"><span class="vuoto">utilizzo: chiedo a Claude…</span></span>
   <button class="btn" id="vedi">💭 Diretta</button><button class="btn" id="ferma">✋ Ferma</button>
 </div>
 
@@ -148,9 +160,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="c21d03f4d5";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="7bedd5ffb0";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=c21d03f4d5"></script>
+<script src="scena.js?v=7bedd5ffb0"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -633,11 +645,20 @@ function disegnaPannello(){
  const giu=$('#passi').scrollHeight-$('#passi').scrollTop-$('#passi').clientHeight<60;
  $('#passi').insertAdjacentHTML('beforeend',nuovi.map(p=>`<div class="p ${p.tipo}"><span class="ic">${ICONA[p.tipo]||'·'}</span><span class="tx">${esc(p.testo)}</span><small>${new Date(p.quando).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div>`).join(''));
  dVisti=D.passi.length;if(giu)$('#passi').scrollTop=1e9}
+// L'UTILIZZO (Aldo, 16/12: "i crediti sono sbagliati, prendi direttamente da Claude la percentuale… e aggiungi delle loading bar"):
+// una barra per ogni limite che dà Claude (5 ore, settimana, Fable; se un giorno ce n'è uno mensile compare da solo). I numeri li legge
+// il bot da Claude (bot/limiti.mjs): qui non si calcola niente. I dollari (una stima sui prezzi API) restano solo nel suggerimento.
+let limK=null;
 function disegnaCosto(){
- $('#cLavoro').textContent=D.attiva?`adesso ${D.esatto?'':'≈ '}${soldi(D.costo)}`:D.compito?`ultimo ${soldi(D.costo)}`:'—';
- $('#cOggi').textContent=soldi((D.costoOggi||0)+(D.attiva&&!D.esatto?D.costo:0));
- const L=D.limiti,pc=w=>w&&typeof w.utilization==='number'?Math.round(w.utilization*100)+'%':'?';
- $('#cLim').textContent=L?`· limite 5h ${pc(L.cinqueOre)} · sett. ${pc(L.settimana)}`:'';
+ const L=D.limiti,vecchio=w=>w&&typeof w.utilization==='number';   // (finché Bit non è riavviata arrivano ancora nel modo vecchio)
+ const righe=L&&L.righe?L.righe:L?[['5 ore',L.cinqueOre],['Settimana',L.settimana]].filter(x=>vecchio(x[1])).map(([nome,w])=>({id:nome,nome,percento:Math.round(w.utilization*100),azzera:''})):[];
+ const k=righe.map(r=>r.id).join('|'),box=$('#cLim');
+ if(k!==limK){limK=k;box.innerHTML=righe.length?righe.map(r=>`<span class="barra"><span class="et"><i>${esc(r.nome)}</i><b></b></span><span class="tr"><span class="pi"></span></span></span>`).join(''):'<span class="vuoto">utilizzo: —</span>';box.offsetWidth}   // (offsetWidth: così la barra parte da zero e si riempie)
+ righe.forEach((r,i)=>{const el=box.children[i],p=cl(+r.percento||0,0,100);el.querySelector('b').textContent=p+'%';el.querySelector('.pi').style.width=Math.max(p,3)+'%';
+  el.classList.toggle('alto',p>=60&&p<85);el.classList.toggle('pieno',p>=85);el.title=`${r.nome}: ${p}% usato`+(r.azzera?` · si azzera il ${r.azzera}`:'')});
+ $('#costo').classList.toggle('vivo',!!D.attiva);
+ $('#costo').title=`Utilizzo dell'abbonamento Claude, letto da Claude${L&&L.quando?' alle '+new Date(L.quando).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):''}. `
+  +`Peso dei lavori sui prezzi API (non li paghi): ${D.attiva?'adesso '+(D.esatto?'':'≈ ')+soldi(D.costo)+', ':''}oggi ${soldi((D.costoOggi||0)+(D.attiva&&!D.esatto?D.costo:0))}.`;
  $('#ferma').classList.toggle('on',!!D.attiva);
  $('#fermaSolo').disabled=$('#fermaDici').disabled=false}
 async function aggiornaDiretta(){
