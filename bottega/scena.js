@@ -699,7 +699,7 @@ const back=x=>{const c=1.7;return x<=0?0:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,
 // ---------- three ----------
 const frame=document.getElementById('frame');
 // STILE 2: tela trasparente (il primo piano si disegna sopra la stanza sfocata), toni da film
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false,powerPreference:"high-performance"});
 R.setPixelRatio(RENDER?1:Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.setClearColor(0x000000,0);   // niente "toni da film": slavavano i colori di Bit (provato il 14/12)
 frame.prepend(R.domElement);
