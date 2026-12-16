@@ -81,6 +81,13 @@ html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--b
 #fumetti.sx{align-items:flex-end}#fumetti.sx .bolle{flex-direction:row;margin:0 -4px 0 0}
 #fumetti .bolle i{display:block;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 @keyframes entra{from{opacity:0;transform:translateY(10px) scale(.9)}}
+/* i fumetti di Brí, il colibrì: come quelli di Bit, ma piccoli e spariscono in fretta */
+#fumettiB{position:fixed;left:0;top:0;width:200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+#fumettiB .f{max-width:190px;padding:5px 9px;border-radius:12px;font:600 11px/1.3 var(--body);background:#fff;color:#2A2238;box-shadow:0 3px 12px rgba(0,0,0,.3);animation:entra .3s cubic-bezier(.2,.9,.3,1.3);transition:opacity .5s,transform .5s;white-space:pre-wrap;word-wrap:break-word}
+#fumettiB .pensa{font-style:italic;border-radius:14px}
+#fumettiB .dice{background:#D9F7C8;color:#123}
+#fumettiB .usa{background:var(--sun);color:var(--ink);border-radius:8px;font-weight:700}
+#fumettiB .f.via{opacity:0;transform:translateY(-6px) scale(.9)}
 /* costo e pulsante ferma */
 #costo{top:16px;right:16px;padding:9px 12px 9px 14px;display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:rgba(255,255,255,.8);transition:right .35s}
 body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
@@ -132,6 +139,7 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
 <button id="posto" class="btn" onclick="tuttoAPosto()" title="Rimette ogni oggetto dov'era all'inizio. Ctrl+Z annulla solo l'ultima mossa.">↩ Rimetti tutto a posto<small>Ctrl+Z: ultima mossa</small></button>
 <div id="tip"></div>
 <div id="fumetti"></div>
+<div id="fumettiB"></div>
 <div id="costo" class="pill">
   <span class="lim" id="cLim"><span class="vuoto">utilizzo: chiedo a Claude…</span></span>
   <button class="btn" id="vedi">💭 Diretta</button><button class="btn" id="ferma">✋ Ferma</button>
@@ -160,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="3bdff5ca11";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="2a173e56c5";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=3bdff5ca11"></script>
+<script src="scena.js?v=2a173e56c5"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -297,7 +305,7 @@ let sopra=null;
 function hover(e){if(drag&&drag.moved>4)return;const c=cosaSotto(e);sopra=c;frame.classList.toggle('punta',!!c);
  const tip=$('#tip');if(performance.now()<tipFino)return;tip.style.opacity=c?1:0;if(c){tip.textContent=c[1];tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}}
 let ultimoClic={c:null,t:-9};   // col doppio clic (camera che va a guardare) la cosa non scatta due volte: niente due pagine delle mance
-function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
+function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
 
 // ---------- oggetti che si spostano (Aldo, 14/12: "tutto interagibile, spostabile, con le collisioni fatte giuste") ----------
 // Tieni premuto su un oggetto e trascinalo: va dove punti (bancone, ripiani, tavolo del computer, mensola, davanzale della vetrina,
@@ -520,6 +528,7 @@ function frameLoop(){
  SG.trema(T-tremaT);   // lo sgabuzzino resta chiuso: al clic la porta sobbalza, come se la roba dentro spingesse
  bit.root.position.set(pos.x,cammina?Math.abs(Math.cos(passo))*.035:Math.sin(T*2)*.015,pos.z);
  ANCHE[0].rotation.x=lerp(ANCHE[0].rotation.x,sw,.3);ANCHE[1].rotation.x=lerp(ANCHE[1].rotation.x,-sw,.3);
+ briMuovi(T,dt);   // Brí, il colibrì: sui fiori dei voti, o attorno a Bit quando ha un lavoretto
  // camera morbida: segue Bit (al bancone o al computer), oppure è libera e resta dove l'ha portata Aldo, anche mentre Bit lavora
  yaw=lerp(yaw,yawT,.08);pitch=lerp(pitch,pitchT,.08);dist=lerp(dist,distT,.08);if(TASTI.size)tasti(dt);
  kl=libera?1:kl<.002?0:lerp(kl,0,.06);tgL.lerp(tgLT,.12);
@@ -563,7 +572,7 @@ function frameLoop(){
  const on=Math.floor(T*3)%2;bulbA.emissiveIntensity=on?1.6:.2;bulbB.emissiveIntensity=on?.2:1.6;
  peds.forEach(q=>{const u=q.userData;let px=u.x0+u.v*T;px=((px+6)%12+12)%12-6;q.position.x=px;q.rotation.y=u.v>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(T*6*Math.abs(u.v)+u.x0)*.5;u.lL.rotation.x=sw;u.lR.rotation.x=-sw});
  animaMobili();   // oggetti presi in mano, che cadono o che tornano a posto (e il diario che si alza quando ci passi sopra)
- posFumetti();
+ posFumetti();posFumettiB();
  if(ECO){const adesso=performance.now();ecoFoto++;
   if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
   if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=adesso-ecoDa>4000?0:(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // (più di 4 secondi = la scheda era nascosta: non conta)
@@ -607,6 +616,82 @@ async function invia(){const t=$('#testo').value.trim();if(!t)return;$('#testo')
 $('#invia').onclick=invia;
 $('#testo').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();invia()}});
 if(!LEGGERA)setInterval(aggiornaChat,2500);
+
+// ---------- Brí, il colibrì (Aldo, 16/12: "un corpo a Brí; quando ha una task data da Bit le gira attorno e dice i ragionamenti ad alta
+// voce ogni tanto, con i fumetti come Bit ma più piccoli e che spariscono più in fretta") ----------
+// Brí è l'amico di Bit: una chat di Colibri Studio sul modello locale del PC di Aldo, lentissimo. Bit gli lascia lavoretti senza fretta
+// (bot/bri.mjs) e non lo aspetta. Qui ha solo il corpo: in pausa sta sui fiori dell'aiuola dei voti (ne cambia uno ogni tanto e beve),
+// quando lavora per Bit le vola attorno alla testa. Cosa fa lo dice il bot nella diretta (D.bri); sul sito pubblico arriva solo
+// "ronza o no" (stato.json) e nei fumetti ci sono solo versi: i suoi pensieri e le sue risposte, come quelli di Bit, lì non si vedono.
+// Per le foto di prova: ?bri=bit (attorno a Bit) o ?bri=aldo (pensa per conto suo sopra i fiori).
+const BRI_PROVA=QS.get('bri')||'',BRI_GRANDE=1.7;
+const BRI=(()=>{
+ const g=grp(S,0,0,0),c=grp(g,0,0,0);c.scale.setScalar(BRI_GRANDE);   // g = dove sta e dove guarda (il becco verso +z) · c = il corpo, che si inclina
+ const m=(col,o)=>mat(col,Object.assign({roughness:.45,metalness:.2},o));
+ const sf=(r,col,x,y,z,sx=1,sy=1,sz=1,o)=>{const k=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m(col,o));k.position.set(x,y,z);k.scale.set(sx,sy,sz);c.add(k);return k};
+ sf(.034,'#1FAE9F',0,0,0,1,1,1.45);sf(.027,'#F4F1EA',0,-.011,.012,.9,.8,1.2);   // corpo verde smeraldo, pancia chiara
+ sf(.027,'#17917F',0,.024,.05);sf(.021,'#E0457B',0,.008,.058,1,.8,.9);          // testa, gola magenta
+ [-1,1].forEach(q=>{sf(.0065,'#16131F',q*.019,.032,.064);sf(.0022,'#FFFFFF',q*.0215,.035,.0685,1,1,1,{emissive:'#FFFFFF',emissiveIntensity:.7})});   // occhi con la lucina
+ const becco=new THREE.Mesh(new THREE.ConeGeometry(.0045,.075,6),m('#2A2238'));becco.rotation.x=Math.PI/2;becco.position.set(0,.022,.11);c.add(becco);
+ const coda=grp(c,0,-.004,-.042);[-.38,0,.38].forEach(a=>{const p=grp(coda);p.rotation.y=a;const k=new THREE.Mesh(new THREE.BoxGeometry(.016,.004,.06),m('#12766A'));k.position.z=-.028;p.add(k)});
+ const alaM=new THREE.MeshStandardMaterial({color:'#BFF6F0',transparent:true,opacity:.6,side:THREE.DoubleSide,roughness:.4,depthWrite:false});
+ const ali=[-1,1].map(q=>{const a=grp(c,q*.02,.014,.008),w=new THREE.Mesh(new THREE.CircleGeometry(.5,12),alaM);w.scale.set(.11,.046,1);w.position.x=q*.055;w.rotation.x=-Math.PI/2;a.add(w);return a});
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});   // è minuscolo: niente ombra (sul telefono andrebbe a scatti)
+ return {g,c,ali,coda}})();
+let briLav=!!BRI_PROVA,briDa=BRI_PROVA,briAng=0,briFiore=null,briFioreT=0,briVel=0,briFumT=0,briFumFino=0,briFesta=-9,briPrima=false,briResta=0;
+const briMeta=new THREE.Vector3(),briD=new THREE.Vector3(),briTesta=new THREE.Vector3(),briGuarda=new THREE.Vector3(),briP=new THREE.Vector3();
+const BRI_VERSI=['bzz…','mh…','ronzo…','bzz bzz','…quasi…','mh, mh…'],BRI_ATTREZZI={list_dir:'guardo la cartella',read_file:'leggo un file',search:'cerco…',write_file:'scrivo…',edit_file:'scrivo…',run_command:'provo un comando'};
+const briVerso=()=>BRI_VERSI[Math.floor(Math.random()*BRI_VERSI.length)];
+// il fiore su cui sta in pausa (davanti al fiore, col becco dentro): ne sceglie un altro ogni mezzo minuto circa
+function briCasa(T){
+ const P=BOTTEGA.piantine.filter(u=>u.tipo==='fiore'&&visto(u.g));
+ if(!P.length){briGuarda.set(-.5,1.3,.62);return briMeta.set(-.5,1.5,.8)}   // senza fiori: sopra il diario, sul bancone
+ if(!P.includes(briFiore)||T>briFioreT){briFiore=P[Math.floor(Math.random()*P.length)];briFioreT=T+16+Math.random()*24}
+ briGuarda.set(0,.64,0);briFiore.g.localToWorld(briGuarda);briMeta.set(0,.7,.26);return briFiore.g.localToWorld(briMeta)}
+function briMuovi(T,dt){
+ const g=BRI.g,lav=briLav||T<briResta,daBit=lav&&briDa!=='aldo';let guarda=null;
+ if(daBit){bit.head.getWorldPosition(briTesta);   // attorno alla testa di Bit, ovunque sia (bancone, strada, computer)
+  briAng+=dt*(1.25+Math.sin(T*.6)*.45);const r=.52+Math.sin(T*.9)*.07;
+  briMeta.set(briTesta.x+Math.sin(briAng)*r,briTesta.y+.02+Math.sin(T*1.6)*.14,briTesta.z+Math.cos(briAng)*r);
+  if(T<briFumFino)guarda=briTesta}   // mentre dice qualcosa guarda lei
+ else{briCasa(T);guarda=briGuarda;if(lav)briMeta.y+=.32}   // se pensa per conto suo (gli ha scritto Aldo) si alza sopra i fiori
+ if(!briPrima){briPrima=true;g.position.copy(briMeta)}
+ briD.copy(briMeta).sub(g.position);const l=briD.length(),st=Math.min(l,cl(l*3.2,.25,3.4)*dt);   // più è lontano più va veloce
+ if(l>1e-4)g.position.addScaledVector(briD,st/l);briVel=lerp(briVel,dt>0?st/dt:0,.15);
+ let ry=g.rotation.y;if(guarda&&l<.4)ry=Math.atan2(guarda.x-g.position.x,guarda.z-g.position.z);else if(l>.02)ry=Math.atan2(briD.x,briD.z);
+ g.rotation.y=angolo(g.rotation.y,ry,.18);
+ // il corpo: dritto quando sta sospeso, steso quando vola veloce; sul fiore il becco scende a bere; una capriola quando ha finito
+ const beve=!lav&&l<.05?Math.pow(Math.max(0,Math.sin(T*.9)),6)*.5:0,f=T-briFesta;
+ BRI.c.rotation.x=lerp(BRI.c.rotation.x,-.6+Math.min(.55,briVel*.3)+beve,.12);
+ BRI.c.position.y=Math.sin(T*5.3)*.012;BRI.c.rotation.z=f>0&&f<.8?f/.8*Math.PI*2:Math.sin(T*2.1)*.06;
+ BRI.ali.forEach((a,i)=>{a.rotation.z=(i?1:-1)*Math.sin(T*62+i*.4)});BRI.coda.rotation.x=.35+Math.sin(T*3)*.12;
+ if(lav&&T>briFumT)briDice(briVerso(),'pensa',2.6)}   // se non c'è altro da dire, ogni tanto un verso
+function briDice(testo,tipo='pensa',sec=4.5){
+ const f=$('#fumettiB'),el=document.createElement('div');el.className='f '+tipo;el.textContent=testo;f.appendChild(el);
+ while(f.children.length>2)f.firstChild.remove();
+ setTimeout(()=>el.classList.add('via'),sec*1000);setTimeout(()=>el.remove(),sec*1000+520);
+ briFumFino=now()+sec;briFumT=now()+sec+3.5+Math.random()*4}
+function posFumettiB(){const f=$('#fumettiB');if(!f.children.length)return;
+ briP.copy(BRI.g.position);briP.y+=.12;const dietro=briP.clone().applyMatrix4(C.matrixWorldInverse).z>0;briP.project(C);
+ const x=(briP.x+1)/2*innerWidth,y=(1-briP.y)/2*innerHeight,h=f.offsetHeight;f.style.opacity=dietro?0:1;
+ f.style.transform=`translate(${Math.round(cl(x+14,6,innerWidth-206))}px,${Math.round(cl(y-h-6,56,innerHeight-h-40))}px)`}
+// dalla diretta (solo nell'app di Aldo): i pensieri di Brí a pezzetti, una frase finita alla volta; alla fine quello che risponde a Bit
+let briId=null,briUltima='',briAttrezzo=-1,briUltimoId;
+function briFrase(p){const t=p.testo.replace(/\s+/g,' ').trim(),fr=t.match(/[^.!?…:;]+[.!?…:;]+/g)||[];
+ const resto=t.slice(fr.join('').length).trim();return ((!p.aperto&&resto)||fr.at(-1)||'').trim()}   // l'ultima frase finita (quella che sta scrivendo no)
+function briSente(b){
+ if(BRI_PROVA||!b)return;
+ if(b.attiva){
+  if(b.id!==briId){briId=b.id;briUltima='';briAttrezzo=-1;briAng=Math.random()*6;if(b.da==='bit')briDice('bzz?','pensa',2.5)}
+  briLav=true;briDa=b.da||'aldo';
+  const p=b.passi.at(-1);
+  if(p&&p.tipo==='usa'&&p.n>briAttrezzo){briAttrezzo=p.n;briDice('🔧 '+(BRI_ATTREZZI[p.testo]||p.testo),'usa',3)}
+  else if(p&&p.tipo==='pensa'&&now()>briFumFino+2){const fr=briFrase(p);if(fr&&fr!==briUltima){briUltima=fr;briDice('💭 '+corto(fr,96),'pensa',4.5)}}}
+ else briLav=false;
+ const u=b.ultimo;
+ if(u&&u.id!==briUltimoId){const primo=briUltimoId===undefined;briUltimoId=u.id;   // (all'apertura dell'app l'ultimo lavoro non si ridice)
+  if(!primo&&u.detto&&Date.now()-new Date(u.finito||0)<60000){briDa=u.da||'aldo';briDice('💬 '+corto(u.detto,150),'dice',8);briResta=now()+8;briFesta=now()+.3}}}
+COSE.push([BRI.g,'BRÍ · il colibrì, amico di Bit',()=>briDice(briVerso(),'pensa',2.5)]);
 
 // ---------- diretta: i pensieri di Bit nei fumetti, il costo, il pulsante ferma ----------
 const ICONA={pensa:'💭',dice:'💬',usa:'🔧',errore:'⚠️',fermata:'✋'};
@@ -662,7 +747,7 @@ function disegnaCosto(){
  $('#ferma').classList.toggle('on',!!D.attiva);
  $('#fermaSolo').disabled=$('#fermaDici').disabled=false}
 async function aggiornaDiretta(){
- try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;
+ try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;briSente(D.bri);
   if(cambiato)disegnaFumetti();disegnaPannello();disegnaCosto()}catch(e){}
  setTimeout(aggiornaDiretta,D.attiva?1000:2500)}
 async function ferma(testo){
@@ -702,7 +787,7 @@ async function aggiornaVoti(){try{const j=await api('/api/votazioni');if(!j||!Ar
 if(!LEGGERA){setInterval(aggiornaVoti,60000);setTimeout(aggiornaVoti,4500)}
 
 // ---------- la versione leggera legge stato.json (lo scrive e lo pubblica bot/sito.mjs): niente pensieri, niente compito, niente costi ----------
-// {aggiornato, versione, lavora, posti, numeri, voti}. Se la pagina pubblicata è cambiata (versione diversa) si ricarica da sola.
+// {aggiornato, versione, lavora, bri, posti, numeri, voti}. Se la pagina pubblicata è cambiata (versione diversa) si ricarica da sola.
 // Se lo stato è vecchio (Bit spenta mentre lavorava) dopo 40 minuti torna "in bottega".
 const STATO_URL=self.BOTTEGA_STATO||'stato.json',STATO_OGNI=20000,STATO_SCADE=40*60000;let postiVisti=null;
 async function aggiornaStato(){
@@ -711,6 +796,7 @@ async function aggiornaStato(){
    if(gia!==j.versione){try{sessionStorage.setItem('bottega-versione',j.versione)}catch(e){}location.reload();return}}
   let lav=!!j.lavora&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;if(PROVA)lav=PROVA!=='riposo';
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
+  if(!BRI_PROVA){briLav=!!j.bri&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;briDa='bit'}   // di Brí il sito sa solo se ronza attorno a Bit
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=pensa?'Bit lavora al computer…':'Bit è in bottega';
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
   if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO)DINAMICI?fondi():misura()}
@@ -740,7 +826,7 @@ function alleggerisci(){
 // (si muovono al DING), e tutto quello che cambia posto da solo in un paio di secondi (fiamma, ologrammi…). Si misura con tre fotografie
 // dei posti; se nel frattempo arrivano i posti da stato.json, o la pagina non stava disegnando (scheda nascosta), si rimisura da capo.
 function misura(){if(!ecoPronta)return;const n=++misuraN,f0=ecoFoto,mossi=new Set(),foto=[];DINAMICI=null;sciogli();
- const sempre=[bit.root,SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
+ const sempre=[bit.root,BRI.g,SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
  sempre.forEach(g=>g.traverse(o=>{if(o.isMesh)mossi.add(o)}));
  const scatta=()=>{const f=new Map();S.traverse(o=>{if(o.isMesh&&!mossi.has(o))f.set(o,o.matrixWorld.elements.slice())});
   for(const p of foto)for(const [o,e] of f){const q=p.get(o);if(q&&q.some((v,i)=>Math.abs(v-e[i])>1e-5))mossi.add(o)}foto.push(f)};
