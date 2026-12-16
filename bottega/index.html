@@ -82,12 +82,12 @@ html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--b
 #fumetti .bolle i{display:block;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 @keyframes entra{from{opacity:0;transform:translateY(10px) scale(.9)}}
 /* i fumetti di Brí, il colibrì: come quelli di Bit, ma piccoli e spariscono in fretta */
-#fumettiB{position:fixed;left:0;top:0;width:200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
-#fumettiB .f{max-width:190px;padding:5px 9px;border-radius:12px;font:600 11px/1.3 var(--body);background:#fff;color:#2A2238;box-shadow:0 3px 12px rgba(0,0,0,.3);animation:entra .3s cubic-bezier(.2,.9,.3,1.3);transition:opacity .5s,transform .5s;white-space:pre-wrap;word-wrap:break-word}
-#fumettiB .pensa{font-style:italic;border-radius:14px}
-#fumettiB .dice{background:#D9F7C8;color:#123}
-#fumettiB .usa{background:var(--sun);color:var(--ink);border-radius:8px;font-weight:700}
-#fumettiB .f.via{opacity:0;transform:translateY(-6px) scale(.9)}
+#fumettiB,.fumA{position:fixed;left:0;top:0;width:200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+#fumettiB .f,.fumA .f{max-width:190px;padding:5px 9px;border-radius:12px;font:600 11px/1.3 var(--body);background:#fff;color:#2A2238;box-shadow:0 3px 12px rgba(0,0,0,.3);animation:entra .3s cubic-bezier(.2,.9,.3,1.3);transition:opacity .5s,transform .5s;white-space:pre-wrap;word-wrap:break-word}
+#fumettiB .pensa,.fumA .pensa{font-style:italic;border-radius:14px}
+#fumettiB .dice,.fumA .dice{background:#D9F7C8;color:#123}
+#fumettiB .usa,.fumA .usa{background:var(--sun);color:var(--ink);border-radius:8px;font-weight:700}
+#fumettiB .f.via,.fumA .f.via{opacity:0;transform:translateY(-6px) scale(.9)}
 /* costo e pulsante ferma */
 #costo{top:16px;right:16px;padding:9px 12px 9px 14px;display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:rgba(255,255,255,.8);transition:right .35s}
 body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
@@ -170,9 +170,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="f4439a8328";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="7bd8ef0bc5";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=f4439a8328"></script>
+<script src="scena.js?v=7bd8ef0bc5"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -314,7 +314,7 @@ let sopra=null;
 function hover(e){if(drag&&drag.moved>4)return;const c=cosaSotto(e);sopra=c;frame.classList.toggle('punta',!!c);
  const tip=$('#tip');if(performance.now()<tipFino)return;tip.style.opacity=c?1:0;if(c){tip.textContent=c[1];tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}}
 let ultimoClic={c:null,t:-9};   // col doppio clic (camera che va a guardare) la cosa non scatta due volte: niente due pagine delle mance
-function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
+function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g,...Object.values(AIUTI).map(v=>v.g)].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
 
 // ---------- oggetti che si spostano (Aldo, 14/12: "tutto interagibile, spostabile, con le collisioni fatte giuste") ----------
 // Tieni premuto su un oggetto e trascinalo: va dove punti (bancone, ripiani, tavolo del computer, mensola, davanzale della vetrina,
@@ -543,6 +543,7 @@ function frameLoop(){
  bit.root.position.set(pos.x,cammina?Math.abs(Math.cos(passo))*.035:Math.sin(T*2)*.015,pos.z);
  if(BIT_QUI){bit.root.position.x=BIT_QUI[0];bit.root.position.z=BIT_QUI[1];bit.root.rotation.y=BIT_QUI[2]||0}   // foto ricordo: Bit sta lì
  ANCHE[0].rotation.x=lerp(ANCHE[0].rotation.x,sw,.3);ANCHE[1].rotation.x=lerp(ANCHE[1].rotation.x,-sw,.3);
+ aiutiMuovi(T,dt);   // Ciak, Feng e Otto: non stanno mai fermi
  briMuovi(T,dt);   // Brí, il colibrì: sui fiori dei voti, o attorno a Bit quando ha un lavoretto
  // camera morbida: segue Bit (al bancone o al computer), oppure è libera e resta dove l'ha portata Aldo, anche mentre Bit lavora
  yaw=lerp(yaw,yawT,.08);pitch=lerp(pitch,pitchT,.08);dist=lerp(dist,distT,.08);if(TASTI.size)tasti(dt);
@@ -588,7 +589,7 @@ function frameLoop(){
  const on=Math.floor(T*3)%2;bulbA.emissiveIntensity=on?1.6:.2;bulbB.emissiveIntensity=on?.2:1.6;
  peds.forEach(q=>{const u=q.userData;let px=u.x0+u.v*T;px=((px+6)%12+12)%12-6;q.position.x=px;q.rotation.y=u.v>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(T*6*Math.abs(u.v)+u.x0)*.5;u.lL.rotation.x=sw;u.lR.rotation.x=-sw});
  animaMobili();   // oggetti presi in mano, che cadono o che tornano a posto (e il diario che si alza quando ci passi sopra)
- posFumetti();posFumettiB();
+ posFumetti();posFumettiB();posFumettiA();
  if(ECO){const adesso=performance.now();ecoFoto++;
   if(adesso-ombraT>(cammina?90:450)){ombraT=adesso;R.shadowMap.needsUpdate=true}   // le ombre si rifanno ogni tanto, più spesso mentre Bit cammina
   if(ecoDa){ecoN++;if(adesso-ecoDa>2500){const ms=adesso-ecoDa>4000?0:(adesso-ecoDa)/ecoN;ecoDa=adesso;ecoN=0;   // (più di 4 secondi = la scheda era nascosta: non conta)
@@ -752,6 +753,115 @@ function briGuardato(){
  if(Math.abs(giro)>1.15||su>1||su<-.9)return null;
  return [cl(giro,-.85,.85),cl(-su,-.55,.45)]}
 
+// ---------- gli aiutanti di Bit: Ciak, Feng e Otto (Aldo, 16/12: "sono versioni più piccole di Bit, come se si clonasse, ma ognuno
+// ha il suo stile… in bottega non ci deve essere mai un momento di calma, seppur la coordinatrice rimane Bit") ----------
+// Ciak è la regista (basco e ciak in mano): sta davanti al bancone e inquadra. Feng è la interior designer (matita dietro l'orecchio,
+// rotolo di carta): gira per la bottega, misura, fa un passo indietro. Otto è il magazziniere (berretto e scatolone): c'è, ma il suo
+// lavoro non è ancora deciso, quindi aspetta nel suo angolo. Sono piccole Bit: stesso corpo a metà altezza, colori loro.
+// Il lavoro vero lo fanno nel bot (bot/aiutanti.mjs), a turni; qui hanno il corpo. Non stanno mai fermi: anche tra un turno e l'altro
+// camminano e fanno i loro gesti. Cosa fanno lo dice la diretta (D.aiutanti), solo nell'app di Aldo; sul sito arriva "lavora o no"
+// (stato.json) e nei fumetti ci sono solo le loro frasi fisse, mai pensieri. Per le foto di prova: ?aiuto=ciak | feng | tutti.
+const AIUTO_PROVA=QS.get('aiuto')||'',AIUTO_GRANDE=.5,AIUTI={};
+const AIUTO_STILI={
+ ciak:{nome:'CIAK · la regista',maglia:'#2A2238',grembiule:'#B3262E',tasca:'#FFD23F',gambe:'#3A3558',ciocca:'#FF5A5F',lunghi:true,casa:[0,1.5],
+  versi:['Motore…','Azione!','Più vicino!','Buona la prima!','Luce, più luce!','Stop! Da capo.','Qui ci vuole un primo piano'],
+  posti:[[-1.3,1.45,'inquadra'],[0,1.55,'ciak'],[1.3,1.45,'inquadra'],[2.35,1.15,'pensa'],[-2.2,1.35,'ciak']],guarda:()=>bit.root.position,
+  accessori(v,h){const R='#B3262E';box(.74,.1,.6,R,0,.4,-.02,h);box(.5,.09,.42,R,.07,.47,-.05,h);box(.06,.07,.06,INK,.07,.54,-.05,h);
+   const c=grp(v.fR,0,-.5,.12);v.ciak=c;box(.36,.24,.03,INK,0,0,0,c);[-.1,0,.1].forEach(x=>box(.05,.2,.032,'#FFFFFF',x,0,0,c));
+   v.batti=grp(c,-.18,.15,0);box(.36,.06,.03,'#FFFFFF',.18,0,0,v.batti);[.08,.2,.3].forEach(x=>box(.05,.062,.032,INK,x,0,0,v.batti))}},
+ feng:{nome:'FENG · la interior designer',maglia:'#F3EFE4',grembiule:'#3E8E6B',tasca:'#F6E7B4',gambe:'#8A8FA3',ciocca:'#6FD08C',lunghi:false,casa:[1.7,-1.85],
+  versi:['mmh… due dita a sinistra','qui serve aria','così. sì.','il passaggio è libero','un passo indietro e guardo','questo vuole il suo angolo','respira, bottega'],
+  posti:[[-.8,-1.85,'misura',-.8,-3],[.6,-1.85,'appunta',.6,-3],[1.7,-1.85,'misura',1.7,-3],[2.6,-.3,'pensa',0,.4],[2.3,1.65,'misura',2.3,3],[-2.8,.45,'appunta',-2,-1.3]],
+  accessori(v,h){box(.24,.2,.24,HAIR,0,.5,-.12,h);box(.03,.03,.34,'#FFD23F',.36,.1,.02,h);box(.03,.03,.05,INK,.36,.1,.21,h);
+   const r=grp(v.fL,0,-.42,.06);box(.11,.11,.66,'#FBF6EA',0,0,0,r);box(.12,.12,.07,'#3E8E6B',0,0,0,r)}},
+ otto:{nome:'OTTO · il magazziniere (aspetta il suo incarico)',maglia:'#E9E1D0',grembiule:'#8B5E3C',tasca:'#FFD23F',gambe:'#5B6B8A',ciocca:'#FFA23F',lunghi:false,casa:[2.85,-1.7],fermo:true,
+  versi:['…','uno scatolone, due scatoloni…','dove lo metto?','aspetto ordini','pesa, eh','il magazzino apre presto'],posti:[],guarda:()=>V3(0,0,-.3),
+  accessori(v,h,b){box(.72,.14,.56,'#E8862E',0,.37,-.02,h);box(.5,.04,.26,'#C96A1A',0,.31,.34,h);
+   v.scatola=grp(b,0,1.42,.44);box(.52,.4,.42,'#B98A5A',0,0,0,v.scatola);box(.1,.41,.43,'#E9D9B8',0,0,0,v.scatola)}}};
+function faiAiutante(id){
+ const st=AIUTO_STILI[id],g=grp(S,st.casa[0],0,st.casa[1]),b=grp(g,0,0,0);b.scale.setScalar(AIUTO_GRANDE);
+ const v={id,st,g,b,fase:'fa',finoA:1+Math.random()*3,via:[],gesto:st.fermo?'scatola':'pensa',passo:0,lav:false,visto:0,frase:'',fineVista:undefined,versoT:4+Math.random()*10,parlaFino:0,salto:-9,vero:0,gx:0,gz:0};
+ v.anche=[-.15,.15].map(x=>{const a=grp(b,x,1.16,0);box(.24,1.04,.24,st.gambe,0,-.52,0,a);box(.28,.12,.34,INK,0,-1.1,.04,a);return a});
+ box(.64,.88,.36,st.maglia,0,1.62,0,b);box(.52,1.1,.04,st.grembiule,0,1.31,.19,b);box(.24,.16,.02,st.tasca,0,1.36,.215,b);
+ box(.06,.22,.04,st.grembiule,-.2,1.96,.19,b);box(.06,.22,.04,st.grembiule,.2,1.96,.19,b);box(.16,.12,.16,SKIN,0,2.12,0,b);
+ v.aL=grp(b,-.39,2.03,0);v.aR=grp(b,.39,2.03,0);[v.aL,v.aR].forEach(a=>{box(.14,.46,.16,st.maglia,0,-.23,0,a);a.userData.fa=grp(a,0,-.46,0);box(.14,.46,.16,SKIN,0,-.23,0,a.userData.fa)});
+ v.fL=v.aL.userData.fa;v.fR=v.aR.userData.fa;
+ const h=grp(b,0,2.42,0);v.head=h;box(.52,.46,.46,SKIN,0,0,0,h);box(.68,.62,.5,HAIR,0,.09,-.04,h);box(.68,.22,.52,HAIR,0,.25,0,h);
+ if(st.lunghi)box(.14,.2,.5,HAIR,-.27,.06,0,h);
+ v.cioccaM=mat(st.ciocca,{emissive:st.ciocca,emissiveIntensity:.3});box(.1,.5,.06,v.cioccaM,.25,.135,.275,h);
+ v.eL=cuteEye(h,-.11,-.025,.235,.125,.155);v.eR=cuteEye(h,.11,-.025,.235,.125,.155);
+ v.mouth=box(.09,.026,.02,'#6E2A38',0,-.16,.236,h);box(.08,.04,.02,'#F7A1A8',-.18,-.1,.236,h);box(.08,.04,.02,'#F7A1A8',.18,-.1,.236,h);
+ st.accessori(v,h,b);
+ v.fum=document.createElement('div');v.fum.className='fumA';document.body.appendChild(v.fum);
+ COSE.push([g,st.nome,()=>aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.8)]);
+ return v}
+for(const id of ['ciak','feng','otto'])AIUTI[id]=faiAiutante(id);
+if(AIUTO_PROVA)for(const id of ['ciak','feng'])if(AIUTO_PROVA===id||AIUTO_PROVA==='tutti')AIUTI[id].lav=true;
+// dove non si passa: bancone, tavolo del computer, e Bit dove sta adesso (un po' gonfiati: gli aiutanti sono larghi un palmo)
+function aiutoMuri(){const q=[BANCO],p=bit.root.position;if(TAVOLO){const [ex,ez]=est(TAVOLO);q.push({x0:TAVOLO.x-ex,x1:TAVOLO.x+ex,z0:TAVOLO.z-ez,z1:TAVOLO.z+ez})}
+ q.push({x0:p.x-.25,x1:p.x+.25,z0:p.z-.25,z1:p.z+.25});return q.map(r=>({x0:r.x0-.24,x1:r.x1+.24,z0:r.z0-.24,z1:r.z1+.24}))}
+// la strada più corta da A a B girando attorno a quei rettangoli (come fa Bit per andare al computer); null se non c'è
+function aiutoVia(A,B){const Q=aiutoMuri(),N=[A,B];if(Q.some(o=>B.x>o.x0&&B.x<o.x1&&B.z>o.z0&&B.z<o.z1))return null;
+ for(const q of Q)for(const x of [q.x0-.05,q.x1+.05])for(const z of [q.z0-.05,q.z1+.05])
+  if(x>-3.05&&x<3.05&&z>-2.15&&z<1.9&&!Q.some(o=>x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1))N.push(V3(x,0,z));
+ const n=N.length,lun=N.map(()=>Infinity),da=N.map(()=>-1),ok=N.map(()=>false);lun[0]=0;
+ for(;;){let i=-1;for(let k=0;k<n;k++)if(!ok[k]&&lun[k]<Infinity&&(i<0||lun[k]<lun[i]))i=k;if(i<0||i===1)break;ok[i]=true;
+  for(let j=0;j<n;j++){if(ok[j]||Q.some(q=>taglia(N[i],N[j],q)))continue;const d=lun[i]+N[i].distanceTo(N[j]);if(d<lun[j]){lun[j]=d;da[j]=i}}}
+ if(lun[1]===Infinity)return null;const via=[];for(let i=1;i>0;i=da[i])via.unshift(N[i]);return via}
+function aiutoProssimo(v,T){const P=v.st.posti.filter(p=>Math.hypot(p[0]-v.g.position.x,p[1]-v.g.position.z)>.4);
+ for(let k=0;k<4&&P.length;k++){const p=P.splice(Math.floor(Math.random()*P.length),1)[0],via=aiutoVia(V3(v.g.position.x,0,v.g.position.z),V3(p[0],0,p[1]));
+  if(via){v.via=via;v.fase='va';v.gesto=p[2];v.gx=p[3];v.gz=p[4];return}}
+ v.finoA=T+2}   // nessun posto raggiungibile adesso (Bit o il tavolo in mezzo): riprova tra poco
+const aiutoP=new THREE.Vector3();
+function aiutiMuovi(T,dt){
+ for(const v of Object.values(AIUTI)){const g=v.g,st=v.st,lav=v.lav;let sw=0;
+  if(v.fase==='va'){const m=v.via[0],dx=m.x-g.position.x,dz=m.z-g.position.z,d=Math.hypot(dx,dz),passo=Math.min(d,(lav?.85:.55)*dt);
+   if(d>1e-4){g.position.x+=dx/d*passo;g.position.z+=dz/d*passo;g.rotation.y=angolo(g.rotation.y,Math.atan2(dx,dz),.2)}
+   v.passo+=dt*(lav?15:11);sw=Math.sin(v.passo)*.55;
+   if(d<.02){v.via.shift();if(!v.via.length){v.fase='fa';v.finoA=T+(lav?2+Math.random()*2.5:3.5+Math.random()*5)}}}
+  else{const q=v.gx!==undefined&&v.gx!==0||v.gz?{x:v.gx,z:v.gz}:st.guarda?st.guarda():null;
+   if(q)g.rotation.y=angolo(g.rotation.y,Math.atan2(q.x-g.position.x,q.z-g.position.z),.1);
+   if(T>v.finoA&&!st.fermo)aiutoProssimo(v,T)}
+  const va=v.fase==='va',k=.25;g.position.y=va?Math.abs(Math.cos(v.passo))*.02:0;
+  const f=T-v.salto;v.b.position.y=f>0&&f<.45?Math.sin(f/.45*Math.PI)*.35:Math.sin(T*2.2+v.g.position.x)*.012;   // un saltello quando ha finito un turno
+  v.anche[0].rotation.x=lerp(v.anche[0].rotation.x,sw,.3);v.anche[1].rotation.x=lerp(v.anche[1].rotation.x,-sw,.3);
+  // braccia e testa: [braccio dx x,z · avambraccio dx x · braccio sx x,z · avambraccio sx x · testa x,y]
+  let P=[0,.08,0,0,-.08,0,0,0];const u=Math.sin(T*(lav?5:3)+g.position.x*3);
+  if(va)P=[sw*.7,.08,-.2,-sw*.7,-.08,-.2,.04,0];
+  else if(v.gesto==='inquadra')P=[-1.35,-.3,-.5,-1.35,.3,-.5,-.08,u*.08];           // le mani a cornice davanti agli occhi
+  else if(v.gesto==='ciak')P=[-1.5+Math.max(0,u)*.25,.1,-.7,0,-.08,0,-.05,.1];      // alza il ciak e lo batte
+  else if(v.gesto==='misura')P=[-1.5,.05,-.05+u*.05,0,-.08,-.15,-.12+u*.04,u*.12];  // braccio teso, pollice su, un occhio chiuso
+  else if(v.gesto==='appunta')P=[-.75,-.25,-1.25+Math.sin(T*16)*.07,-.75,.25,-1.1,.38,0];   // scrive sul rotolo
+  else if(v.gesto==='scatola')P=[-1.05,-.12,-.5,-1.05,.12,-.5,Math.sin(T*.5)*.08,Math.sin(T*.37)*.5];   // regge lo scatolone e si guarda attorno
+  else P=[-.95,-.3,-1.9,0,-.08,-.1,.12,u*.15];                                       // pensa: una mano al mento
+  v.aR.rotation.x=lerp(v.aR.rotation.x,P[0],k);v.aR.rotation.z=lerp(v.aR.rotation.z,P[1],k);v.fR.rotation.x=lerp(v.fR.rotation.x,P[2],k);
+  v.aL.rotation.x=lerp(v.aL.rotation.x,P[3],k);v.aL.rotation.z=lerp(v.aL.rotation.z,P[4],k);v.fL.rotation.x=lerp(v.fL.rotation.x,P[5],k);
+  v.head.rotation.x=lerp(v.head.rotation.x,P[6],.12);v.head.rotation.y=lerp(v.head.rotation.y,P[7],.12);
+  if(v.batti)v.batti.rotation.z=!va&&v.gesto==='ciak'?Math.max(0,Math.sin(T*(lav?5:3)+g.position.x*3))*.7:lerp(v.batti.rotation.z,0,.3);
+  if(v.scatola)v.scatola.position.y=1.42+Math.max(0,Math.sin(T*.8))*.06;
+  const batte=((T+v.g.position.x*1.7+9)%4.3)<.12;v.eL.scale.y=v.eR.scale.y=batte?.1:1;if(v.gesto==='misura'&&!va)v.eL.scale.y=.1;
+  v.mouth.scale.y=T<v.parlaFino?1+Math.abs(Math.sin(T*11))*2.2:1;
+  v.cioccaM.emissiveIntensity=lav?.9+Math.sin(T*4+g.position.x)*.3:.3;
+  if(T>v.versoT&&now()>v.vero){v.versoT=T+(lav?7:11)+Math.random()*(lav?8:16);aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.6)}}}
+function aiutoDice(v,testo,tipo='pensa',sec=3){const el=document.createElement('div');el.className='f '+tipo;el.textContent=testo;v.fum.appendChild(el);
+ while(v.fum.children.length>2)v.fum.firstChild.remove();v.parlaFino=now()+Math.min(sec,2.5);
+ setTimeout(()=>el.classList.add('via'),sec*1000);setTimeout(()=>el.remove(),sec*1000+520)}
+function posFumettiA(){for(const v of Object.values(AIUTI)){const f=v.fum;if(!f.children.length)continue;
+ v.head.getWorldPosition(aiutoP);aiutoP.y+=.3;const dietro=aiutoP.clone().applyMatrix4(C.matrixWorldInverse).z>0;aiutoP.project(C);
+ const x=(aiutoP.x+1)/2*innerWidth,y=(1-aiutoP.y)/2*innerHeight,h=f.offsetHeight;f.style.opacity=dietro?0:1;
+ f.style.transform=`translate(${Math.round(cl(x+10,6,innerWidth-206))}px,${Math.round(cl(y-h-4,56,innerHeight-h-40))}px)`}}
+// dalla diretta (solo nell'app di Aldo): lo strumento che usano, i pensieri una frase alla volta, e alla fine cosa hanno fatto
+function aiutiSente(A){if(!A||AIUTO_PROVA)return;
+ for(const id of ['ciak','feng']){const a=A[id],v=AIUTI[id];if(!a)continue;v.lav=!!a.attiva;
+  if(a.attiva){const usa=(a.passi||[]).filter(p=>p.tipo==='usa'&&p.n>v.visto).at(-1),p=(a.passi||[]).filter(x=>x.tipo==='pensa').at(-1);
+   if(usa){v.visto=usa.n;aiutoDice(v,'🔧 '+corto(usa.testo,70),'usa',3);v.vero=now()+3}
+   else if(p&&now()>v.vero+1.5){const fr=(p.testo.match(/[^.!?…]+[.!?…]+/g)||[]).map(x=>x.trim()).filter(x=>x.length>8).at(-1);
+    if(fr&&fr!==v.frase){v.frase=fr;aiutoDice(v,'💭 '+corto(fr,96),'pensa',4.5);v.vero=now()+4.5}}}
+  else v.visto=0;
+  const u=a.ultimo,fine=u&&u.fine;
+  if(fine!==v.fineVista){const primo=v.fineVista===undefined;v.fineVista=fine;   // (all'apertura dell'app l'ultimo turno non si ridice)
+   if(!primo&&u&&u.fatto&&Date.now()-new Date(fine)<60000){aiutoDice(v,'💬 '+corto(u.fatto,150),'dice',8);v.vero=now()+8;v.salto=now()+.2}}}}
+
 // ---------- diretta: i pensieri di Bit nei fumetti, il costo, il pulsante ferma ----------
 const ICONA={pensa:'💭',dice:'💬',usa:'🔧',errore:'⚠️',fermata:'✋'};
 const soldi=n=>'$'+(n||0).toFixed(n>=10?1:2).replace('.',',');
@@ -806,12 +916,12 @@ function disegnaCosto(){
  $('#ferma').classList.toggle('on',!!D.attiva);
  $('#fermaSolo').disabled=$('#fermaDici').disabled=false}
 async function aggiornaDiretta(){
- try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;briSente(D.bri);
+ try{const j=await api('/api/diretta');const cambiato=j.id!==D.id||j.passi.length!==D.passi.length||j.pensando!==D.pensando||j.attiva!==D.attiva;D=j;briSente(D.bri);aiutiSente(D.aiutanti);
   // ha già usato uno strumento in questo lavoro? Allora va al computer e ci resta fino alla fine (la diretta dà solo gli ultimi 60 passi: per questo resta segnato)
   const prima=usaPC;if(D.attiva){if(D.id!==usaId){usaId=D.id;usaPC=false}if(D.passi.some(p=>p.tipo==='usa'))usaPC=true}else usaPC=false;
   if(usaPC!==prima&&!spenta)$('#stato').querySelector('span').textContent=statoTesto();
   if(cambiato)disegnaFumetti();disegnaPannello();disegnaCosto()}catch(e){}
- setTimeout(aggiornaDiretta,D.attiva||(D.bri&&D.bri.attiva)?1000:2500)}
+ setTimeout(aggiornaDiretta,D.attiva||(D.bri&&D.bri.attiva)||(D.aiutanti&&(D.aiutanti.ciak?.attiva||D.aiutanti.feng?.attiva))?1000:2500)}
 async function ferma(testo){
  if(!D.attiva&&!testo)return;
  if(!testo&&!confirm('Fermo Bit adesso? Quello che stava facendo resta a metà.'))return;
@@ -849,7 +959,7 @@ async function aggiornaVoti(){try{const j=await api('/api/votazioni');if(!j||!Ar
 if(!LEGGERA){setInterval(aggiornaVoti,60000);setTimeout(aggiornaVoti,4500)}
 
 // ---------- la versione leggera legge stato.json (lo scrive e lo pubblica bot/sito.mjs): niente pensieri, niente compito, niente costi ----------
-// {aggiornato, versione, lavora, bri, posti, numeri, voti}. Se la pagina pubblicata è cambiata (versione diversa) si ricarica da sola.
+// {aggiornato, versione, lavora, bri, aiutanti, posti, numeri, voti}. Se la pagina pubblicata è cambiata (versione diversa) si ricarica da sola.
 // Se lo stato è vecchio (Bit spenta mentre lavorava) dopo 40 minuti torna "in bottega".
 const STATO_URL=self.BOTTEGA_STATO||'stato.json',STATO_OGNI=20000,STATO_SCADE=40*60000;let postiVisti=null;
 async function aggiornaStato(){
@@ -858,7 +968,8 @@ async function aggiornaStato(){
    if(gia!==j.versione){try{sessionStorage.setItem('bottega-versione',j.versione)}catch(e){}location.reload();return}}
   let lav=!!j.lavora&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;if(PROVA)lav=PROVA!=='riposo';
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
-  if(!BRI_PROVA){briLav=!!j.bri&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;briDa='bit'}   // di Brí il sito sa solo se ronza attorno a Bit
+  if(!BRI_PROVA){briLav=!!j.bri&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;briDa='bit'}
+  if(!AIUTO_PROVA&&j.aiutanti)for(const id of ['ciak','feng'])AIUTI[id].lav=!!j.aiutanti[id]&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;   // degli aiutanti il sito sa solo se lavorano   // di Brí il sito sa solo se ronza attorno a Bit
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=statoTesto();
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
   if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO)DINAMICI?fondi():misura()}
@@ -888,7 +999,7 @@ function alleggerisci(){
 // (si muovono al DING), e tutto quello che cambia posto da solo in un paio di secondi (fiamma, ologrammi…). Si misura con tre fotografie
 // dei posti; se nel frattempo arrivano i posti da stato.json, o la pagina non stava disegnando (scheda nascosta), si rimisura da capo.
 function misura(){if(!ecoPronta)return;const n=++misuraN,f0=ecoFoto,mossi=new Set(),foto=[];DINAMICI=null;sciogli();
- const sempre=[bit.root,BRI.g,SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
+ const sempre=[bit.root,BRI.g,...Object.values(AIUTI).map(v=>v.g),SG.g,front,...peds,...MOB.filter(m=>m.id==='registratore'||m.id==='sfera').map(m=>m.g)];
  sempre.forEach(g=>g.traverse(o=>{if(o.isMesh)mossi.add(o)}));
  const scatta=()=>{const f=new Map();S.traverse(o=>{if(o.isMesh&&!mossi.has(o))f.set(o,o.matrixWorld.elements.slice())});
   for(const p of foto)for(const [o,e] of f){const q=p.get(o);if(q&&q.some((v,i)=>Math.abs(v-e[i])>1e-5))mossi.add(o)}foto.push(f)};
