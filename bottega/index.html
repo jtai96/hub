@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="6c897d4d8f";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="891406414f";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=6c897d4d8f"></script>
+<script src="scena.js?v=891406414f"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -550,6 +550,7 @@ function frameLoop(){
  if(cammina){hx=.05;hy=0}else if(alPC){hx=.42;hy=Math.sin(T*.7)*.06}
  else if(pensa){hx+=.28;hy+=.05+Math.sin(T*1.3)*.05}else{hy+=mx*.35;hx+=my*.12}
  hy+=Math.sin(T*.6)*.03;
+ const vb=cammina?null:briGuardato();if(vb){hy=vb[0];hx=vb[1]}   // Brí le ronza attorno ed è davanti a lei: lo segue con lo sguardo (Aldo, 16/12)
  bit.fR.quaternion.identity();bit.fL.quaternion.identity();
  if(cammina&&!kv.wave){bit.aR.rotation.set(sw*.7,0,.08);bit.aL.rotation.set(-sw*.7,0,-.08)}            // braccia che dondolano
  else if(alPC&&!kv.wave){bit.aR.rotation.set(-.28,0,-.2);bit.aL.rotation.set(-.28,0,.2);               // scrive: gomiti piegati, dita che battono
@@ -720,6 +721,19 @@ function briSente(b){
  if(u&&u.id!==briUltimoId){const primo=briUltimoId===undefined;briUltimoId=u.id;   // (all'apertura dell'app l'ultimo lavoro non si ridice)
   if(!primo&&u.detto&&Date.now()-new Date(u.finito||0)<60000){briDa=u.da||'aldo';briDice('💬 '+corto(u.detto,150),'dice',8);briResta=now()+8;briFesta=now()+.3}}}
 COSE.push([BRI.g,'BRÍ · il colibrì, amico di Bit',()=>briDice(briVerso(),'pensa',2.5)]);
+// Aldo, 16/12: "quando Brí ti ronza attorno ed è nel tuo campo visivo (di fronte a te) lo segui con lo sguardo".
+// Solo quando le vola attorno (un lavoretto di Bit, o la risposta appena data) e le sta davanti, vicino, dentro un cono di circa 65° per parte.
+// Torna [giro della testa, su/giù] per frameLoop, o null: allora Bit guarda come sempre (lo schermo, il mouse, la sfera).
+const briOcchio=new THREE.Vector3(),briRel=new THREE.Vector3(),briQ=new THREE.Quaternion();
+function briGuardato(){
+ if(!(briLav||now()<briResta)||briDa==='aldo')return null;
+ bit.head.getWorldPosition(briOcchio);briRel.copy(BRI.g.position).sub(briOcchio);
+ if(briRel.length()>2.6)return null;
+ briRel.applyQuaternion(briQ.copy(bit.root.quaternion).invert());   // nel verso di Bit: +z è davanti a lei
+ if(briRel.z<.05)return null;
+ const giro=Math.atan2(briRel.x,briRel.z),su=Math.atan2(briRel.y,Math.hypot(briRel.x,briRel.z));
+ if(Math.abs(giro)>1.15||su>1||su<-.9)return null;
+ return [cl(giro,-.85,.85),cl(-su,-.55,.45)]}
 
 // ---------- diretta: i pensieri di Bit nei fumetti, il costo, il pulsante ferma ----------
 const ICONA={pensa:'💭',dice:'💬',usa:'🔧',errore:'⚠️',fermata:'✋'};
