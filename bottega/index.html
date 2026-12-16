@@ -168,9 +168,9 @@ body:has(#sfera.on) #costo{right:calc(min(430px,92vw) + 28px)}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="4c1f65397b";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="38d6724a47";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=4c1f65397b"></script>
+<script src="scena.js?v=38d6724a47"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -638,33 +638,48 @@ const BRI=(()=>{
  const ali=[-1,1].map(q=>{const a=grp(c,q*.02,.014,.008),w=new THREE.Mesh(new THREE.CircleGeometry(.5,12),alaM);w.scale.set(.11,.046,1);w.position.x=q*.055;w.rotation.x=-Math.PI/2;a.add(w);return a});
  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});   // è minuscolo: niente ombra (sul telefono andrebbe a scatti)
  return {g,c,ali,coda}})();
-let briLav=!!BRI_PROVA,briDa=BRI_PROVA,briAng=0,briFiore=null,briFioreT=0,briVel=0,briFumT=0,briFumFino=0,briFesta=-9,briPrima=false,briResta=0;
-const briMeta=new THREE.Vector3(),briD=new THREE.Vector3(),briTesta=new THREE.Vector3(),briGuarda=new THREE.Vector3(),briP=new THREE.Vector3();
+let briLav=!!BRI_PROVA,briDa=BRI_PROVA,briFiore=null,briVel=0,briFumT=0,briFumFino=0,briFesta=-9,briPrima=false,briResta=0;
+let briScattoT=0,briVicino=false,briAng=0,briPosato=0;   // quando fa il prossimo scatto · l'ultimo era vicino a Bit? · da che parte · quanto è posato (0 vola, 1 fermo sul fiore)
+const briMeta=new THREE.Vector3(),briD=new THREE.Vector3(),briTesta=new THREE.Vector3(),briGuarda=new THREE.Vector3(),briP=new THREE.Vector3(),briOff=new THREE.Vector3();
 const BRI_VERSI=['bzz…','mh…','ronzo…','bzz bzz','…quasi…','mh, mh…'],BRI_ATTREZZI={list_dir:'guardo la cartella',read_file:'leggo un file',search:'cerco…',write_file:'scrivo…',edit_file:'scrivo…',run_command:'provo un comando'};
 const briVerso=()=>BRI_VERSI[Math.floor(Math.random()*BRI_VERSI.length)];
-// il fiore su cui sta in pausa (davanti al fiore, col becco dentro): ne sceglie un altro ogni mezzo minuto circa
-function briCasa(T){
- const P=BOTTEGA.piantine.filter(u=>u.tipo==='fiore'&&visto(u.g));
- if(!P.length){briGuarda.set(-.5,1.3,.62);return briMeta.set(-.5,1.5,.8)}   // senza fiori: sopra il diario, sul bancone
- if(!P.includes(briFiore)||T>briFioreT){briFiore=P[Math.floor(Math.random()*P.length)];briFioreT=T+16+Math.random()*24}
- briGuarda.set(0,.64,0);briFiore.g.localToWorld(briGuarda);briMeta.set(0,.7,.26);return briFiore.g.localToWorld(briMeta)}
+// VOLA A SCATTI, da colibrì (Aldo, 16/12: "movimenti più scattosi: fermo, cium!, fermo. Vicino, lontano. Che si posa sui fiori"):
+// sta sospeso in un punto, poi guizza in un altro in un attimo. Attorno a Bit alterna un punto vicino alla sua testa e uno lontano.
+// In pausa è POSATO su un fiore dell'aiuola dei voti, con le ali chiuse; ogni tanto salta su un altro fiore.
+function briFiori(){return BOTTEGA.piantine.filter(u=>u.tipo==='fiore'&&visto(u.g))}
+function briScatto(T,lav,daBit){
+ if(daBit){briVicino=!briVicino;briAng+=(1.1+Math.random()*2.2)*(Math.random()<.5?-1:1);
+  const r=briVicino?.5+Math.random()*.25:1.15+Math.random()*.85;
+  briOff.set(Math.sin(briAng)*r,(briVicino?.05:.2)+(Math.random()-.5)*(briVicino?.3:.9),Math.cos(briAng)*r);
+  briScattoT=T+(briVicino?.9+Math.random()*1.6:.45+Math.random()*.9)}   // vicino a lei si ferma un po' di più
+ else{const P=briFiori();if(P.length){let f;do f=P[Math.floor(Math.random()*P.length)];while(P.length>1&&f===briFiore);briFiore=f}else briFiore=null;
+  briOff.set((Math.random()-.5)*.5,.35+Math.random()*.35,(Math.random()-.5)*.3);   // (solo quando pensa per conto suo: sospeso sopra i fiori)
+  briScattoT=T+(lav?1+Math.random()*1.6:7+Math.random()*13)}}
 function briMuovi(T,dt){
- const g=BRI.g,lav=briLav||T<briResta,daBit=lav&&briDa!=='aldo';let guarda=null;
- if(daBit){bit.head.getWorldPosition(briTesta);   // attorno alla testa di Bit, ovunque sia (bancone, strada, computer)
-  briAng+=dt*(1.25+Math.sin(T*.6)*.45);const r=.62+Math.sin(T*.9)*.07;
-  briMeta.set(briTesta.x+Math.sin(briAng)*r,briTesta.y+.02+Math.sin(T*1.6)*.14,briTesta.z+Math.cos(briAng)*r);
-  if(T<briFumFino)guarda=briTesta}   // mentre dice qualcosa guarda lei
- else{briCasa(T);guarda=briGuarda;if(lav)briMeta.y+=.32}   // se pensa per conto suo (gli ha scritto Aldo) si alza sopra i fiori
+ const g=BRI.g,lav=briLav||T<briResta,daBit=lav&&briDa!=='aldo';
+ if(T>briScattoT||daBit!==briMuovi.daBit||lav!==briMuovi.lav){briMuovi.daBit=daBit;briMuovi.lav=lav;briScatto(T,lav,daBit)}
+ let posato=false;
+ if(daBit){bit.head.getWorldPosition(briTesta);briMeta.copy(briTesta).add(briOff);   // attorno a Bit, ovunque sia (bancone, strada, computer)
+  briMeta.x=cl(briMeta.x,-2.9,2.9);briMeta.y=cl(briMeta.y,1.1,3.5);briMeta.z=cl(briMeta.z,briTesta.z-.75,2.5);briGuarda.copy(briTesta)}
+ else if(briFiore){briGuarda.set(0,.6,0);briFiore.g.localToWorld(briGuarda);
+  if(lav){briMeta.set(0,.72,.2).add(briOff);briFiore.g.localToWorld(briMeta)}   // pensa per conto suo (gli ha scritto Aldo): a scatti sopra i fiori
+  else{briMeta.set(0,.74,0);briFiore.g.localToWorld(briMeta);posato=true;briGuarda.set(0,.7,3);briFiore.g.localToWorld(briGuarda)}}   // posato sul fiore, guarda la strada
+ else{briMeta.set(-.5,1.36,.62);briGuarda.set(-.5,1.36,3);posato=!lav}   // senza fiori: sul diario
  if(!briPrima){briPrima=true;g.position.copy(briMeta)}
- briD.copy(briMeta).sub(g.position);const l=briD.length(),st=Math.min(l,cl(l*3.2,.25,3.4)*dt);   // più è lontano più va veloce
- if(l>1e-4)g.position.addScaledVector(briD,st/l);briVel=lerp(briVel,dt>0?st/dt:0,.15);
- let ry=g.rotation.y;if(guarda&&l<.4)ry=Math.atan2(guarda.x-g.position.x,guarda.z-g.position.z);else if(l>.02)ry=Math.atan2(briD.x,briD.z);
- g.rotation.y=angolo(g.rotation.y,ry,.18);
- // il corpo: dritto quando sta sospeso, steso quando vola veloce; sul fiore il becco scende a bere; una capriola quando ha finito
- const beve=!lav&&l<.05?Math.pow(Math.max(0,Math.sin(T*.9)),6)*.5:0,f=T-briFesta;
- BRI.c.rotation.x=lerp(BRI.c.rotation.x,-.6+Math.min(.55,briVel*.3)+beve,.12);
- BRI.c.position.y=Math.sin(T*5.3)*.012;BRI.c.rotation.z=f>0&&f<.8?f/.8*Math.PI*2:Math.sin(T*2.1)*.06;
- BRI.ali.forEach((a,i)=>{a.rotation.z=(i?1:-1)*Math.sin(T*62+i*.4)});BRI.coda.rotation.x=.35+Math.sin(T*3)*.12;
+ // lo scatto: parte fortissimo e si ferma di colpo (in un quinto di secondo ha fatto quasi tutta la strada)
+ briD.copy(briMeta).sub(g.position);const l=briD.length(),st=Math.min(l,Math.max(l*(1-Math.exp(-dt*16)),.5*dt));
+ if(l>1e-4)g.position.addScaledVector(briD,st/l);briVel=lerp(briVel,dt>0?st/dt:0,.3);
+ const fermo=l<.06,giro=posato?Math.sin(Math.floor(T/2.3)*12.9898)*.9:0;   // da posato ogni tanto gira di scatto a guardare altrove
+ const ry=fermo?Math.atan2(briGuarda.x-g.position.x,briGuarda.z-g.position.z)+giro:Math.atan2(briD.x,briD.z);
+ g.rotation.y=angolo(g.rotation.y,ry,fermo?.25:.5);
+ briPosato=lerp(briPosato,posato&&fermo?1:0,.18);const k=briPosato,f=T-briFesta;
+ // il corpo: dritto quando sta sospeso, steso nello scatto, seduto sul fiore; una capriola quando ha finito
+ BRI.c.rotation.x=lerp(BRI.c.rotation.x,lerp(-.6+Math.min(.6,briVel*.25),-.22+Math.sin(T*.7)*.05,k),.3);
+ BRI.c.position.y=(1-k)*Math.sin(T*9)*.008;BRI.c.rotation.z=f>0&&f<.7?f/.7*Math.PI*2:(1-k)*Math.sin(T*2.1)*.06;
+ // le ali: in volo battono fortissimo; da posato si chiudono lungo il corpo, con un fremito ogni tanto
+ const fremito=Math.pow(Math.max(0,Math.sin(T*.8+1)),30);
+ BRI.ali.forEach((a,i)=>{const q=i?1:-1;a.rotation.z=q*lerp(Math.sin(T*62+i*.4),-.25+fremito*Math.sin(T*50)*.5,k);a.rotation.y=-q*1.25*k});
+ BRI.coda.rotation.x=.35+Math.sin(T*3)*.12*(1-k)-.3*k;
  if(lav&&T>briFumT)briDice(briVerso(),'pensa',2.6)}   // se non c'è altro da dire, ogni tanto un verso
 function briDice(testo,tipo='pensa',sec=4.5){
  const f=$('#fumettiB'),el=document.createElement('div');el.className='f '+tipo;el.textContent=testo;f.appendChild(el);
