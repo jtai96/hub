@@ -1,6 +1,6 @@
 // GENERATO da `node video/render.mjs --app`: non modificare a mano, alla prossima rigenerazione si perde.
 // 0) i numeri della lavagna (bot/numeri.json), i posti degli oggetti (bot/posti.json), le votazioni (bot/votazioni.json) e i modelli 3D (video/modelli)  1) video/bottega-oggetti.js (community, sgabuzzino, computer, lavagna, bacheca: gli stessi dei video)  2) la stanza presa da video/giorno2.html
-self.BOTTEGA_NUMERI={"aggiornato":"2026-12-17T08:51:38.915Z","righe":[{"p":"ig","viste":1733,"follower":8,"quando":"2026-12-17T08:49:32.611Z"},{"p":"yt","viste":3502,"follower":21,"quando":"2026-12-17T08:49:32.611Z"},{"p":"tt","viste":3690,"follower":34,"quando":"2026-12-17T08:51:38.915Z"}]};
+self.BOTTEGA_NUMERI={"aggiornato":"2026-12-17T16:05:02.854Z","righe":[{"p":"ig","viste":1832,"follower":8,"quando":"2026-12-17T16:04:02.872Z"},{"p":"yt","viste":3990,"follower":24,"quando":"2026-12-17T16:04:02.872Z"},{"p":"tt","viste":3793,"follower":33,"quando":"2026-12-17T16:05:02.854Z"}]};
 self.BOTTEGA_POSTI={"aggiornato":"2026-12-17T08:56:34.324Z","posti":{"v:2026-12-13|tt|G.E_4️⃣":[-1.9825,0.3,3.0296,0],"v:2026-12-13|tt|Yūky":[-1.7725,0.3,2.6996,0],"v:2026-12-13|ig|@mecha_zoo":[-1.5625,0.3,3.0296,0],"v:2026-12-13|ig|@martino_verrastro":[-1.1945,0.3,2.6846,0],"v:2026-12-13|tt|GV":[-1.0225,0.3,3.0296,0],"v:2026-12-13|tt|AURA|kpsamu":[-0.8125,0.3,2.6996,0],"v:2026-12-13|tt|bro":[-0.5457,0.3,3.073,0],"v:2026-12-13|yt|Martina":[-0.2725,0.3,2.6996,0],"v:2026-12-13|tt|★Frapy★":[-0.1279,0.3,3.085,0],"v:2026-12-13|yt|@alexvitanescu":[0.1475,0.3,2.6996,0],"v:2026-12-13|yt|Daniel":[0.307,0.3,3.0543,0],"v:2026-12-13|yt|Federico":[0.5675,0.3,2.6996,0],"v:2026-12-13|tt|darkheadshoot":[0.7775,0.3,3.0296,0],"v:2026-12-13|ig|@caschilisamuele":[0.9875,0.3,2.6996,0],"v:2026-12-13|tt|Francescopillitteri":[1.1975,0.3,3.0296,0],"v:2026-12-13|yt|@jamilazakari1287":[1.3478,0.3,2.7103,0],"v:2026-12-13|yt|@OsservatoreSilenzioso":[1.6175,0.3,3.0296,0],"v:2026-12-13|ig|@passantinogiulio":[1.7955,0.3,2.7096,0],"v:2026-12-13|yt|@TommasoTaccola":[1.6652,0.3,3.0722,0],"aiuola:2026-12-13":[-0.0775,0.1,2.8769,0],"video:vasetto":[0.5373,0.3,3.0337,0],"video":[-2.9567,1.455,-1.0978,-4.7124],"u:M4MMT|statuetta di un gatto":[1.6599,1.18,0.835,0],"u:bro|bicchiere vuoto":[0.231,1.69,-2.6516,0],"u:cicco_lomi|busto di Marx":[0.1182,2.49,-2.5739,0],"u:Hugo|ologramma":[-0.753,1.69,-2.4328,0],"u:C.|ologramma":[-0.261,1.69,-2.738,0],"u:@martino_verrastro|stella arancione cromata":[0.753,2.49,-2.726,0],"u:Martina|volpe artica giocattolo":[-0.2877,1.18,0.8217,0],"u:Daniel|pila di manga":[-1.3585,1.69,-2.55,0],"u:Federico|piatto di pasta":[-1.8505,1.69,-2.5112,0],"u:Jack🤍❤️|sciarpa biancorossa":[-0.6887,2.49,-2.7066,0],"u:@alexvitanescu|pesce":[1.1341,1.18,0.8032,0],"g:2026-12-13|yt|@TommasoTaccola":[-5.4391,0.22,-1.8322,0],"g:2026-12-15|tt|Shadow":[-11.793,0.22,-2.1673,0],"scatola0":[-2.2686,3.29,-2.4692,0],"scatola1":[-2.7126,3.55,-2.3773,0],"scatola2":[-2.7876,3.29,-2.4523,0],"mance":[1.5207,1.18,0.2515,0],"diario":[0.0002,1.18,0.2027,2.618],"sfera":[0.629,1.18,0.3993,0],"registratore":[-1.256,1.18,0.5381,-0.2618],"tarocchi":[0.3647,1.18,0.7621,0],"candela":[2.4092,1.225,-2.5822,0],"vasetto":[-6.7102,0.22,-1.8432,0],"monitor":[-3.0779,1.455,-1.8733,-7.854],"tastiera":[-2.5724,1.455,-1.7314,-7.854],"case":[-0.8954,0,-0.2517,1.5708],"fogli":[-2.9394,0.32,-2.02,-7.854],"mouse":[-2.7445,1.455,-1.283,-7.854],"tazza":[-3.0687,1.455,-1.2593,-7.854],"tavolo":[-2.8745,0,-1.663,-7.854]}};
 self.BOTTEGA_VOTI={"aggiornato":"2026-12-17T08:10:00+01:00","attuali":[{"domanda":"A cosa servono i tarocchi?","aperta":"2026-12-16","chiude":"2026-12-17T21:00","opzioni":[{"l":"A","testo":"una carta al giorno, nei video","voti":1},{"l":"B","testo":"una pagina internet per pescarli","voti":0},{"l":"C","testo":"ditemelo voi","voti":0}],"votanti":[{"chi":"@passantinogiulio","plat":"ig","voto":"A","quando":"2026-12-17T05:38"}]}],"registro":[{"domanda":"Cosa vende la bottega?","aperta":"2026-12-13","chiude":"2026-12-15T21:00","chiusa":"2026-12-15","vince":"C","opzioni":[{"l":"A","testo":"piccole app","voti":3},{"l":"B","testo":"il ritratto a cubetti","voti":4},{"l":"C","testo":"oggetti in 3D","voti":12}],"votanti":[{"chi":"@martino_verrastro","plat":"ig","voto":"B","quando":"2026-12-13T13:47"},{"chi":"@passantinogiulio","plat":"ig","voto":"C","quando":"2026-12-15T14:07"},{"chi":"GV","plat":"tt","voto":"B","quando":"2026-12-14T14:57"},{"chi":"★Frapy★","plat":"tt","voto":"C","quando":"2026-12-14T14:35"},{"chi":"G.E_4️⃣","plat":"tt","voto":"A","quando":"2026-12-14T15:11"},{"chi":"Martina","plat":"yt","voto":"C","quando":"2026-12-14T14:28"},{"chi":"@alexvitanescu","plat":"yt","voto":"C","quando":"2026-12-14T14:48"},{"chi":"Daniel","plat":"yt","voto":"C","quando":"2026-12-14T15:34"},{"chi":"Federico","plat":"yt","voto":"C","quando":"2026-12-14T15:41"},{"chi":"darkheadshoot","plat":"tt","voto":"C","quando":"2026-12-14T20:09"},{"chi":"Yūky","plat":"tt","voto":"A","quando":"2026-12-14T21:07"},{"chi":"AURA|kpsamu","plat":"tt","voto":"B","quando":"2026-12-14T22:59"},{"chi":"@caschilisamuele","plat":"ig","voto":"C","quando":"2026-12-15T05:40"},{"chi":"bro","plat":"tt","voto":"B","quando":"2026-12-15T09:57"},{"chi":"@mecha_zoo","plat":"ig","voto":"A","quando":"2026-12-15T10:24"},{"chi":"Francescopillitteri","plat":"tt","voto":"C","quando":"2026-12-15T12:12"},{"chi":"@jamilazakari1287","plat":"yt","voto":"C","quando":"2026-12-15T12:51"},{"chi":"@OsservatoreSilenzioso","plat":"yt","voto":"C","quando":"2026-12-15T13:35"},{"chi":"@TommasoTaccola","plat":"yt","voto":"C","quando":"2026-12-15T20:28"}]},{"domanda":"Gli oggetti in 3D: come li volete?","aperta":"2026-12-15","chiude":"2026-12-16T21:00","chiusa":"2026-12-16","vince":"B","opzioni":[{"l":"A","testo":"progettazione di modelli personalizzati tramite una chat","voti":4},{"l":"B","testo":"stampati, da tenere in mano","voti":6},{"l":"C","testo":"da scaricare, per giochi e stampanti","voti":2}],"votanti":[{"chi":"@MOSTER-b1k","plat":"yt","voto":"B","quando":"2026-12-16T07:47"},{"chi":"Daniel","plat":"yt","voto":"B","quando":"2026-12-16T08:39"},{"chi":"@alexvitanescu","plat":"yt","voto":"C","quando":"2026-12-16T12:28"},{"chi":"It","plat":"tt","voto":"A","quando":"2026-12-16T13:29"},{"chi":"nu-7 luca","plat":"tt","voto":"A","quando":"2026-12-16T13:35"},{"chi":"Hugo","plat":"tt","voto":"A","quando":"2026-12-16T14:11"},{"chi":"Martina","plat":"yt","voto":"B","quando":"2026-12-16T13:27"},{"chi":"@OsservatoreSilenzioso","plat":"yt","voto":"B","quando":"2026-12-16T13:49"},{"chi":"@PRODA016","plat":"yt","voto":"B","quando":"2026-12-16T14:32"},{"chi":"@RiccardoGarofalo-m4n","plat":"yt","voto":"A","quando":"2026-12-16T15:35"},{"chi":"Shadow","plat":"tt","voto":"C","quando":"2026-12-16T18:12"},{"chi":"@SamueleCianfrocca","plat":"yt","voto":"B","quando":"2026-12-16T19:35"}]}]};
 self.BOTTEGA_VENDITE={"venduti":[]};
@@ -282,6 +282,7 @@ const BOTTEGA=(()=>{
  // Dal Giorno 4 (AIUOLA.dal) le piantine non vanno sullo scaffale ma nell'aiuola davanti alla vetrina: le ridà lo stesso, in fondo
  // all'elenco, con g, tag e tex dell'aiuola (così gli episodi che cercano la piantina di qualcuno la trovano ancora).
  function utenti(o={}){
+  if(!self.BOTTEGA_DAL_VIVO)try{natale()}catch(e){console.warn('natale',e)}   // nei video: la bottega vestita di Natale (dal vivo lo chiama l'app, con gli ambienti)
   const fino=self.BOTTEGA_DAL_VIVO?Infinity:(o.fino??Infinity),inAiuola=fino>=AIUOLA.dal;
   const sugliScaffali=UTENTI.filter(u=>u.dal<=fino&&u.ripiano!=null&&!(inAiuola&&u.ogg==='piantina')&&!passato(u)).map(u=>{
    const y=RIPIANI[u.ripiano]+.04,g=grp(S,u.x,y,-2.6),extra=(FORME[u.tipo]||FORME.verde)(g,u)||{};
@@ -1047,6 +1048,143 @@ const BOTTEGA=(()=>{
   const posti=[[BX+.15,BZ+1.45,'scatola',BX,BZ],[9.6,-2.6,'scatola',9.6,-3.75],[9.6+2.3*2,-2.55,'scatola',9.6+2.3*2,-3.75],[12,-5.6,'scatola',12,-7.3],[21,-8.9,'scatola',21,-10.5],[6.9,.4,'scatola',4.8,1.2],[8.8,.75,'scatola',8.8,VZ],[15.2,-.9,'scatola',12.6,.9],[26,-1.6,'scatola',31,cz]];
   return ilMagazzino={g,muri,ostacoli,posti,voxel,passati,giro:rett(MAG.x0+.6,MAG.x1-.7,MAG.z0+.6,MAG.z1-.55),portaBottega:[[MAG.x0-.75,zd],[MAG.x0+.85,zd]],x0:MAG.x0,x1:MAG.x1,z0:MAG.z0,z1:MAG.z1}}
 
+ // ---------- il Natale (Aldo, 17/12: "tutto insieme oggi · sì al cappello · sì neve che cade · anche nei video, versione natalizia · fino all'Epifania") ----------
+ // Un livello SOPRA la bottega, fatto solo di oggetti (niente scritte): rosso mattone, abete, oro, bianco neve. Non sposta e non toglie niente:
+ // gli oggetti della community, le piantine dei voti e le cose di Aldo restano dove sono. Si accende da solo nei giorni di NATALE (ora di Roma),
+ // quindi dopo l'Epifania torna tutto com'era. Dal vivo lo chiama l'app (BOTTEGA.natale({GIARD,STUDIO,MAGAZ,…})); nei video lo chiama utenti().
+ // Prove: nell'app ?natale=1 lo forza, ?natale=0 lo spegne, ?senzaneve spegne solo la neve che cade.
+ const NATALE={dal:'2026-12-17',al:'2027-01-06'};
+ const NAT={ROSSO:'#A8262C',ABETE:'#2F6B4A',ABETE2:'#3E8559',ORO:'#F2B705',NEVE:'#F7F9FB',LEGNO:'#7B4A2E'};
+ const nataleAttivo=()=>{if(self.BOTTEGA_NATALE===false)return false;if(self.BOTTEGA_NATALE===true)return true;
+  const oggi=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome'}).format(new Date());return oggi>=NATALE.dal&&oggi<=NATALE.al};
+ let LUCI=null,ilNatale=null;
+ // le lucine: quattro materiali che brillano (non luci vere: sono pesanti), uno dopo l'altro
+ const luciM=()=>LUCI||(LUCI=['#FF4B3E','#FFD23F','#FFFFFF','#44D17A'].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1})));
+ // una fila di cubetti lungo una curva che pende (da A a B, sag = quanto cala in mezzo)
+ const filo=(A,B,sag,n,fn)=>{for(let i=0;i<=n;i++){const t=i/n;fn(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t-sag*4*t*(1-t),A[2]+(B[2]-A[2])*t,i)}};
+ const lucine=(p,A,B,sag,n,s=.05)=>filo(A,B,sag,n,(x,y,z,i)=>box(s,s,s,luciM()[i%4],x,y,z,p));
+ const festone=(p,A,B,sag,n,s=.07)=>filo(A,B,sag,n,(x,y,z,i)=>{box(s,s,s,i%3?NAT.ABETE:NAT.ABETE2,x,y,z,p);
+  if(i%4===2)box(s*.75,s*.75,s*.75,i%8===2?NAT.ROSSO:NAT.ORO,x+s*.25,y-s*.7,z+s*.3,p)});
+ const regalo=(p,x,y,z,w,h,d,c,nastro)=>{box(w,h,d,c,x,y+h/2,z,p);box(w+.012,h+.012,d*.2,nastro,x,y+h/2,z,p);box(w*.2,h+.018,d+.012,nastro,x,y+h/2,z,p);
+  box(w*.3,.04,w*.3,nastro,x,y+h+.03,z,p)};
+ // l'abete a cubetti (alto circa 1 m × s), con lucine, palline, stella e un po' di neve
+ function abete(p,x,y,z,s=1,o={}){const t=grp(p,x,y,z);box(.12*s,.2*s,.12*s,NAT.LEGNO,0,.1*s,0,t);
+  const T=[[.74,.22,.3],[.58,.2,.5],[.42,.2,.7],[.26,.18,.88]];
+  T.forEach(([w,h,yy],k)=>{box(w*s,h*s,w*s,k%2?NAT.ABETE2:NAT.ABETE,0,yy*s,0,t);box(w*s*.82,.028*s,w*s*.82,NAT.NEVE,0,(yy+h/2)*s+.012*s,0,t);
+   const h2=w*s/2;   // lucine e palline sulle facce: davanti a sinistra, davanti a destra, davanti in mezzo, di lato a destra (frazioni della mezza larghezza)
+   [[-.6,1],[.6,1],[0,1],[1,.1]].forEach(([fx,fz],j)=>{const px=fx*h2+(Math.abs(fx)===1?.012:0),pz=fz*h2+(Math.abs(fz)===1?.012:0);
+    if((j+k)%2===0)box(.045*s,.045*s,.03*s,luciM()[(j+k)%4],px,(yy-.03)*s,pz,t);
+    else box(.05*s,.05*s,.05*s,(j+k)%3?NAT.ROSSO:NAT.ORO,px,(yy-.05)*s,pz+(Math.abs(fz)===1?.012:0),t)})});
+  box(.11*s,.11*s,.05*s,mat(NAT.ORO,{emissive:NAT.ORO,emissiveIntensity:1.1}),0,1.02*s,0,t);
+  if(o.regali)[[-.3,.34,'#C8383A','#F2B705'],[.3,.3,'#2F6B4A','#F7F9FB'],[.05,.4,'#F2B705','#C8383A']].forEach(([dx,dz,c,n],i)=>regalo(t,dx*s,0,(dz-.1)*s*(i===2?1.1:1),.2*s,.16*s,.2*s,c,n));
+  return t}
+ // il pupazzo di neve (alto circa 1,1 m × s), guarda verso +z (ry lo gira)
+ function pupazzo(p,x,y,z,s=1,ry=0){const q=grp(p,x,y,z);q.rotation.y=ry;q.scale.setScalar(s);
+  box(.5,.36,.5,NAT.NEVE,0,.18,0,q);box(.38,.3,.38,NAT.NEVE,0,.51,0,q);box(.28,.26,.28,NAT.NEVE,0,.79,0,q);
+  box(.05,.05,.17,'#E8862E',0,.78,.2,q);[-.07,.07].forEach(dx=>box(.04,.04,.03,INK,dx,.85,.145,q));[.6,.5,.4].forEach(yy=>box(.04,.04,.03,INK,0,yy,.2,q));
+  box(.36,.08,.36,NAT.ROSSO,0,.67,0,q);box(.08,.22,.04,NAT.ROSSO,.12,.55,.2,q);
+  [-1,1].forEach(k=>{const b=box(.34,.03,.03,NAT.LEGNO,k*.33,.6,0,q);b.rotation.z=k*.4});
+  box(.3,.03,.3,INK,0,.93,0,q);box(.2,.16,.2,INK,0,1.03,0,q);box(.21,.04,.21,NAT.ROSSO,0,.97,0,q);
+  return q}
+ // la ghirlanda tonda con il fiocco (per la porta): anello di cubetti verdi, bacche, fiocco rosso. Sta nel piano XY e guarda +z
+ function ghirlanda(p,x,y,z,r=.28,s=.09){const q=grp(p,x,y,z);for(let i=0;i<16;i++){const a=i/16*Math.PI*2;box(s,s,s*.8,i%2?NAT.ABETE:NAT.ABETE2,Math.cos(a)*r,Math.sin(a)*r,0,q).rotation.z=a}
+  [0.4,1.7,2.9,4.2,5.4].forEach(a=>box(.04,.04,.04,NAT.ROSSO,Math.cos(a)*(r+.01),Math.sin(a)*(r+.01),.045,q));
+  box(.2,.09,.05,NAT.ROSSO,-.11,-r+.0,.05,q).rotation.z=.5;box(.2,.09,.05,NAT.ROSSO,.11,-r+.0,.05,q).rotation.z=-.5;box(.07,.07,.07,NAT.ORO,0,-r,.06,q);
+  box(.06,.2,.04,NAT.ROSSO,-.09,-r-.14,.05,q);box(.06,.2,.04,NAT.ROSSO,.09,-r-.14,.05,q);return q}
+ // il cappello da Babbo Natale per una testa (di Bit, delle aiutanti): origine al centro della testa, dove la cima dei capelli sta a y .40 (la testa è larga .52)
+ // s = grandezza (1 per le teste di Bit e delle aiutanti; più piccola per Brí)
+ function cappello(testa,o={}){if(!testa||testa.userData.cappello)return null;testa.userData.cappello=1;
+  const q=grp(testa,o.x||0,o.y||0,o.z||0);q.scale.setScalar(o.s||1);const R=NAT.ROSSO;
+  box(.74,.12,.58,NAT.NEVE,0,.43,-.02,q);box(.62,.14,.48,R,0,.56,-.04,q);box(.48,.14,.4,R,-.05,.69,-.07,q);box(.34,.12,.3,R,-.12,.8,-.1,q);
+  box(.22,.11,.2,R,-.22,.86,-.11,q);box(.15,.1,.15,R,-.32,.82,-.11,q);box(.15,.15,.15,NAT.NEVE,-.42,.73,-.11,q);
+  q.traverse(m=>{if(m.isMesh&&o.senzaOmbra)m.castShadow=m.receiveShadow=false});return q}
+ // il cappello sul ritratto di Aldo (appeso al muro): davanti alla foto, un po' più su della testa; sporge sopra la cornice
+ function cappelloRitratto(ph){if(!ph||ph.userData.cappello)return;ph.userData.cappello=1;const q=grp(ph,0,0,.1),R=NAT.ROSSO;
+  box(.64,.1,.09,NAT.NEVE,0,.47,0,q);box(.52,.12,.08,R,0,.57,0,q);box(.4,.12,.08,R,-.03,.68,0,q);box(.28,.11,.08,R,-.08,.78,0,q);
+  box(.2,.1,.08,R,-.16,.86,0,q);box(.14,.1,.08,R,-.25,.84,0,q);box(.14,.14,.1,NAT.NEVE,-.34,.76,0,q)}
+ // la neve che cade: solo nell'app sul computer. I fiocchi girano attorno alla camera (così ce ne sono sempre), e quando cadrebbero
+ // sotto un tetto sparisce (la neve si ferma lì). tetti = rettangoli {x0,x1,z0,z1,y} dove non cade.
+ function neveCade(cam,tetti,n=900){const L=32,HH=11,pos=new Float32Array(n*3),seme=[];let sd=29;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++)seme.push({x:rnd()*L,z:rnd()*L,y:rnd()*HH,v:.45+rnd()*.55,f:.35+rnd()*.8,ph:rnd()*6.3,a:.12+rnd()*.3});
+  const geo=new THREE.BufferGeometry(),att=new THREE.BufferAttribute(pos,3);if(att.setUsage)att.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',att);
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:'#FFFFFF',size:.07,sizeAttenuation:true,transparent:true,opacity:.92,depthWrite:false,fog:false}));
+  pts.frustumCulled=false;pts.raycast=()=>{};const w=(v,m)=>((v%m)+m)%m;
+  const f=T=>{const cx=cam.position.x-L/2,cz=cam.position.z-L/2;
+   for(let i=0;i<n;i++){const s=seme[i],x=cx+w(s.x+Math.sin(T*s.f+s.ph)*s.a*2-cx,L),z=cz+w(s.z+Math.cos(T*s.f*.8+s.ph)*s.a*2-cz,L),y=w(s.y-s.v*T,HH);let yy=y;
+    for(const t of tetti)if(y<t.y&&x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1){yy=-50;break}
+    pos[i*3]=x;pos[i*3+1]=yy;pos[i*3+2]=z}att.needsUpdate=true};
+  f(0);return {pts,f}}
+ function natale(o={}){
+  if(ilNatale)return ilNatale;
+  if(!(o.forza||nataleAttivo()))return null;
+  const nat=grp(S),R=NAT.ROSSO,out={g:nat,cappelli:[]};ilNatale=out;
+  const prova=(nome,f)=>{try{f()}catch(e){console.warn('natale: '+nome,e)}};
+  luciM();vivi.push({g:null,f:T=>LUCI.forEach((m,i)=>{m.emissiveIntensity=.45+.85*(.5+.5*Math.sin(T*2.2+i*1.7))})});
+  // ---- la bottega (dentro e davanti) ----
+  prova('vetrina',()=>{const FR=typeof front!=='undefined'?front:nat;
+   lucine(FR,[-2.75,3.64,2.02],[-.8,3.64,2.02],.22,10);lucine(FR,[-.8,3.64,2.02],[1.15,3.64,2.02],.22,8);   // il filo di lucine sotto l'architrave della vetrina
+   box(1.7,.04,.26,NAT.NEVE,.3,.92,2.19,FR);box(.5,.05,.2,NAT.NEVE,.62,.945,2.2,FR);box(.35,.04,.2,NAT.NEVE,-.15,.945,2.18,FR);   // neve sul davanzale
+   abete(FR,-1.95,.94,2.2,1.25,{regali:true});                                                                       // il piccolo abete sul davanzale, dietro il vetro
+   box(4.8,.05,.14,NAT.NEVE,0,4.465,2.38,FR);box(7,.05,.34,NAT.NEVE,0,6.825,2.2,FR)})                                // neve sull'insegna e sul bordo della facciata
+  prova('porta',()=>{if(typeof door==='undefined')return;ghirlanda(door,0,2.75,-.08,.27);const f=grp(door,0,2.75,.08);f.rotation.y=Math.PI;ghirlanda(f,0,0,0,.27)})
+  prova('bancone',()=>{[[-1.6,-.53],[-.53,.53],[.53,1.6]].forEach(([a,b])=>festone(nat,[a,.66,.9],[b,.66,.9],.11,9));
+   [-1.6,-.53,.53,1.6].forEach(x=>{box(.12,.08,.04,R,x-.06,.66,.93,nat).rotation.z=.4;box(.12,.08,.04,R,x+.06,.66,.93,nat).rotation.z=-.4;box(.05,.05,.05,NAT.ORO,x,.66,.94,nat)})})
+  prova('scaffale',()=>{[[-3.1,-1.05],[-1.05,1.05]].forEach(([a,b])=>{festone(nat,[a,4.12,-2.83],[b,4.12,-2.83],.16,11);lucine(nat,[a,4.2,-2.83],[b,4.2,-2.83],.16,11,.04)});
+   regalo(nat,-2.95,0,-2.55,.34,.3,.3,R,NAT.ORO);regalo(nat,-2.5,0,-2.62,.28,.22,.26,NAT.ABETE,NAT.NEVE);regalo(nat,-2.78,.3,-2.55,.2,.16,.2,NAT.ORO,R)})
+  prova('bacheca',()=>{const B=o.bacheca&&o.bacheca.g;if(!B)return;
+   for(let x=-.8;x<=.81;x+=.2){box(.05,.05,.05,luciM()[Math.round((x+.8)*5)%4],x,.58,.075,B);box(.05,.05,.05,luciM()[Math.round((x+.9)*5)%4],x,-.58,.075,B)}
+   for(let y=-.4;y<=.41;y+=.2){box(.05,.05,.05,luciM()[Math.round((y+.5)*5)%4],.83,y,.075,B);box(.05,.05,.05,luciM()[Math.round((y+.6)*5)%4],-.83,y,.075,B)}
+   const h=grp(B,.62,.56,.08);[[-.1,.02,.3],[.1,.04,-.3],[0,.1,.9],[-.02,-.06,-.9]].forEach(([x,y,r],i)=>{box(.15,.07,.03,i%2?NAT.ABETE:NAT.ABETE2,x,y,0,h).rotation.z=r});
+   [[-.03,0],[.03,-.02],[0,.03]].forEach(([x,y])=>box(.04,.04,.04,R,x,y,.03,h))})
+  prova('lavagna',()=>{const L=o.lavagna&&o.lavagna.g;if(L){box(.82,.05,.09,NAT.NEVE,0,.64,.01,L);box(.2,.06,.09,NAT.NEVE,-.2,.69,.01,L)}})
+  prova('ritratto',()=>{if(typeof photo!=='undefined')cappelloRitratto(photo);if(typeof bit!=='undefined'&&bit.head){cappello(bit.head);out.cappelli.push(bit.head)}})
+  prova('pupazzo',()=>pupazzo(nat,2.95,.1,2.75,.9,-.35))
+  // ---- il giardino dei voti (casa di Feng) ----
+  prova('giardino',()=>{const G=o.GIARD;if(!G)return;const gg=grp(G.g),Y=GIA.y,z0=G.z0,ZS=GIA.z1+.07;
+   for(let z=GIA.z1-.9,i=0;z>z0+1;z-=1.7,i++)box(.64,.04,.92,NAT.NEVE,GIA.x0+.28,Y+1.53,z+(i%2)*.3,gg);                  // neve sulle siepe
+   for(let x=GIA.x0+1.4,i=0;x<GIA.x1-.8;x+=1.7,i++)box(.92,.04,.64,NAT.NEVE,x+(i%2)*.3,Y+1.53,z0+.28,gg);
+   [[GIA.x0+.1,-11.2],[-9.3,GIA.x1-.25]].forEach(([xa,xb])=>{const n=Math.max(1,Math.round((xb-xa)/.24));
+    for(let i=0;i<=n;i++)box(.12,.03,.05,NAT.NEVE,xa+(xb-xa)*i/n,Y+.795,ZS,gg);                                      // neve sulle punte dello steccato
+    for(let x=xa;x<xb-.01;x+=1.2)lucine(gg,[x,Y+.98,ZS+.05],[Math.min(x+1.2,xb),Y+.98,ZS+.05],.14,5)});                   // il filo di lucine lungo lo steccato
+   lucine(gg,[-11.0,Y+2.45,ZS+.1],[-9.5,Y+2.45,ZS+.1],.22,9);                                                          // e sotto l'arco del cancello
+   const alb=(x,z,h,s)=>{const t=grp(gg,x,Y,z),OFF=[[0,0],[.1,-.05],[-.05,.05]];[[1.5,1.1,h+.45*s],[1.1,.8,h+1.25*s],[.7,.5,h+1.8*s]].forEach(([w,hh,yy],k)=>{
+     const ox=OFF[k][0]*s,oz=OFF[k][1]*s,h2=w*s/2;box(w*s*.86,.04,w*s*.86,NAT.NEVE,ox,yy+hh*s/2+.02,oz,t);
+     for(let j=0;j<(k?5:7);j++){const a=j/(k?5:7)*Math.PI*2+k,c=Math.cos(a),sn=Math.sin(a),r=(h2+.02)/Math.max(Math.abs(c),Math.abs(sn));   // sul bordo del cubo
+      box(.06,.06,.06,luciM()[(j+k)%4],ox+c*r,yy+(j%3-1)*.2*s,oz+sn*r,t)}});
+    box(.13,.13,.05,mat(NAT.ORO,{emissive:NAT.ORO,emissiveIntensity:1.1}),-.05*s,h+1.8*s+.34*s,.05*s,t)};
+   alb(-14.75,-.55,1.5,1);alb(-14.9,z0+1.5,1.2,.8);
+   const pan=grp(gg,-12.1,Y,-.5);pan.rotation.y=Math.PI/2;box(1.3,.04,.4,NAT.NEVE,0,.475,0,pan);                           // la panchina
+   pupazzo(gg,-11.65,Y,1.55,1,.25);pupazzo(gg,-7.4,Y,1.65,.8,-.3);G.ostacoli.push({x0:-11.95,x1:-11.35,z0:1.25,z1:1.85},{x0:-7.65,x1:-7.15,z0:1.4,z1:1.9});
+   let sd=57;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;                                                        // chiazze di neve sul prato davanti
+   for(let i=0;i<22;i++){const x=-15.4+rnd()*10.2,z=.95+rnd()*1.2;if(x>-11.3&&x<-9.2)continue;if(x<-12.4&&x>-14.6&&z<1.7)continue;
+    liscio(.5+rnd()*1.1,.02,.3+rnd()*.5,NAT.NEVE,x,Y+.012,z,gg)}
+   [-10.7,-9.8].forEach((x,i)=>liscio(.6+i*.3,.015,.5,NAT.NEVE,x,Y+.004,1.1+i*.5,gg));                                      // un po' di neve sul vialetto
+   senzaOmbre(gg)})
+  // ---- lo studio di Ciak ----
+  prova('studio',()=>{const S_=o.STUDIO;if(!S_)return;const gs=grp(S_.g);
+   abete(gs,2.3,0,-3.85,1.45,{regali:true});S_.ostacoli.push({x0:1.75,x1:2.9,z0:-4.4,z1:-3.25});
+   lucine(gs,[3.12,3.605,-8.27],[3.12,3.605,-3.93],0,22);lucine(gs,[3.12,1.095,-8.27],[3.12,1.095,-3.93],0,22);       // un filo di lucine intorno allo schermo
+   lucine(gs,[3.12,1.1,-8.27],[3.12,3.6,-8.27],0,12);lucine(gs,[3.12,1.1,-3.93],[3.12,3.6,-3.93],0,12);
+   box(.17,.05,2.8,NAT.NEVE,-3.56,4.17,-5,gs);                                                                      // neve sull'insegna STUDIO CIAK
+   festone(gs,[-2.9,3.4,-3.2],[-.4,3.4,-3.2],.25,12);                                                               // un festone sul muro della bottega
+   regalo(gs,-.9,0,-5.2,.3,.22,.26,R,NAT.ORO);regalo(gs,-.55,0,-5.35,.22,.18,.22,NAT.ABETE,NAT.ORO);
+   senzaOmbre(gs)})
+  // ---- il magazzino di Otto ----
+  prova('magazzino',()=>{const M=o.MAGAZ;if(!M)return;const gm=grp(M.g);
+   [[17.95,1.15,.5,.46],[20.85,1.2,.42,.4],[24.35,1.2,.55,.5]].forEach(([x,z,w,h],i)=>{regalo(gm,x,0,z,w,h,w*.9,[R,NAT.ABETE,NAT.ORO][i],[NAT.ORO,NAT.NEVE,R][i]);regalo(gm,x+.05,h,z-.02,w*.6,h*.6,w*.55,[NAT.NEVE,R,NAT.ABETE][i],[R,NAT.ORO,NAT.ORO][i]);M.ostacoli.push({x0:x-.5,x1:x+.5,z0:z-.5,z1:z+.5})});
+   lucine(gm,[9,5.45,-7.3],[19,5.45,-7.3],.5,40,.07);lucine(gm,[19,5.45,-7.3],[29,5.45,-7.3],.5,40,.07);
+   const mu=grp(gm,12.6,0,.9);mu.rotation.y=-.45;                                                                    // il muletto con le corna da renna
+   [-1,1].forEach(k=>{const a=box(.06,.46,.06,NAT.LEGNO,-.05,2.16,k*.28,mu);a.rotation.x=k*.35;const b=box(.05,.26,.05,NAT.LEGNO,-.05,2.4,k*.5,mu);b.rotation.x=k*.9;box(.05,.22,.05,NAT.LEGNO,-.05,2.27,k*.42,mu).rotation.x=k*.2});
+   box(.14,.14,.14,mat(R,{emissive:R,emissiveIntensity:.8}),.78,.62,0,mu);
+   senzaOmbre(gm)})
+  // ---- la neve che cade ----
+  if(o.neve&&o.cam)prova('neve',()=>{const tetti=[{x0:-3.5,x1:3.5,z0:-3.4,z1:2.5,y:7.1},{x0:-3.5,x1:3.5,z0:-9.3,z1:-3.1,y:4.6},{x0:MAG.x0,x1:MAG.x1,z0:MAG.z0,z1:MAG.z1,y:9.1}];
+   const nv=neveCade(o.cam,tetti);nat.add(nv.pts);vivi.push({g:null,f:nv.f});out.neve=nv});
+  senzaOmbre(nat);   // le lucine e i festoni non fanno ombra (sono tanti e piccoli)
+  return out}
+ // dalla funzione, per le aiutanti e per Brí (lo fa l'app: sono corpi dell'app, non della scena)
+ function cappelloNatale(testa,o){return ilNatale?cappello(testa,o):null}
+
  // ---------- i posti degli oggetti (Aldo, 14/12: "ogni volta che generiamo un video, i modelli messi come sono nella stanza") ----------
  // Nell'app Aldo sposta gli oggetti (app/index.html, "oggetti che si spostano") e l'app manda i posti al bot: bot/posti.json =
  // {aggiornato, posti:{id:[x,y,z,giro]}} (x,z = centro dell'oggetto, y = sotto i piedi, giro = rotazione intorno all'asse verticale).
@@ -1079,6 +1217,8 @@ const BOTTEGA=(()=>{
  // poi il gruppo va al suo posto. Gli oggetti che il copione muove da solo (in mano a Bit, portati in giro…) NON si passano: restano dove sono.
  // Ridà quanti oggetti ha spostato (anche in self.BOTTEGA_MESSI, così render.mjs vede se l'episodio l'ha chiamata).
  function metti(s={},dati=self.BOTTEGA_POSTI){self.BOTTEGA_MESSI=0;const posti=dati&&dati.posti;
+  if(ilNatale)try{if(typeof photo!=='undefined')cappelloRitratto(photo);if(typeof bit!=='undefined'&&bit.head)cappello(bit.head)}catch(e){console.warn('natale',e)}   // a stanza finita ci sono anche Bit e il ritratto di Aldo
+
   if(!posti||typeof posti!=='object'||!Object.keys(posti).length)return 0;
   S.updateMatrixWorld(true);
   // i ripiani dello scaffale (come nell'app: lunghi più di 3 m, col bordo davanti a z = -2,325): lì il cartellino pende dal bordo
@@ -1098,7 +1238,7 @@ const BOTTEGA=(()=>{
     else{e.tag.rotation.set(-.2,0,0);e.tag.position.set(0,.058,hz+.018)}}}                                            // in piedi davanti all'oggetto
   S.updateMatrixWorld(true);return self.BOTTEGA_MESSI=n}
 
- return {UTENTI,utenti,ridisegna,anima,fatti,piantine,aiuola,aiuole,AIUOLA,computer,sgabuzzino,lavagna,bacheca,schermo,elenco,metti,modello,pronto,giardino,studio,magazzino,vivi}})();
+ return {UTENTI,utenti,ridisegna,anima,fatti,piantine,aiuola,aiuole,AIUOLA,computer,sgabuzzino,lavagna,bacheca,schermo,elenco,metti,modello,pronto,giardino,studio,magazzino,vivi,natale,cappello:cappelloNatale,NATALE,nataleAttivo}})();
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
 const back=x=>{const c=1.7;return x<=0?0:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 // ---------- three ----------

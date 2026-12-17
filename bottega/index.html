@@ -180,10 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="e590e43c8f";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d9f2969a19";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=e590e43c8f"></script>
+<script src="scena.js?v=d9f2969a19"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -233,6 +233,10 @@ const BAC=BOTTEGA.bacheca();   // la bacheca delle votazioni, sul muro di sinist
 // il giardino a sinistra (Feng), lo studio di Ciak dietro la bottega con la porta sul giardino, il magazzino a destra oltre la porta di Aldo.
 // Il magazzino si disegna solo quando ci si entra o la porta è aperta (da fuori non c'è: è più grande dentro che fuori).
 const GIARD=BOTTEGA.giardino(),STUDIO=BOTTEGA.studio(),MAGAZ=BOTTEGA.magazzino(SG);
+// IL NATALE (Aldo, 17/12: "tutto insieme oggi, sì al cappello, sì neve che cade, anche nei video, fino all'Epifania"): un livello di oggetti sopra la bottega,
+// stanze e giardino compresi (BOTTEGA.natale in video/bottega-oggetti.js). Si accende da solo dal 17/12 al 6/1 (ora di Roma), poi non c'è più.
+// ?natale=1 lo forza, ?natale=0 lo spegne, ?senzaneve spegne solo la neve (che sul telefono e sul sito leggero per telefono non c'è mai: costa troppo).
+const NATALE_=QS.get('natale')==='0'?null:BOTTEGA.natale({forza:QS.get('natale')==='1',GIARD,STUDIO,MAGAZ,bacheca:BAC,lavagna:LAV,cam:C,neve:!ECO&&!QS.has('senzaneve')});
 // gambe con l'anca, per camminare (nei video stanno ferme): gambe e scarpe passano dentro due perni all'altezza dei fianchi
 const ANCHE=[-.15,.15].map(x=>grp(bit.root,x,1.16,0));
 bit.root.children.filter(m=>m.isMesh&&Math.abs(Math.abs(m.position.x)-.15)<.001&&[.64,.06].some(y=>Math.abs(m.position.y-y)<.001))
@@ -878,6 +882,8 @@ function faiAiutante(id){
  COSE.push([g,st.nome,()=>aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.8)]);
  return v}
 for(const id of ['ciak','feng','otto'])AIUTI[id]=faiAiutante(id);
+if(NATALE_){for(const id in AIUTI)BOTTEGA.cappello(AIUTI[id].head,{senzaOmbra:true});   // il cappello da Babbo Natale per tutte (Aldo, 17/12: "sì al cappello")
+ BOTTEGA.cappello(BRI.c,{x:0,y:.024,z:.05,s:.07,senzaOmbra:true})}                      // e uno piccolo per Brí (il suo corpo è in BRI.c: la testa sta a y .024, z .05)
 if(AIUTO_PROVA)for(const id of ['ciak','feng','otto'])if(AIUTO_PROVA===id||AIUTO_PROVA==='tutti'){AIUTI[id].lav=true;AIUTI[id].pc=QS.has('pc')}
 if(QS.get('parla'))setTimeout(()=>{const [da,a]=QS.get('parla').split('>');aiutoParla(da,[a],'')},4000);   // foto di prova: ?parla=ciak>feng · ?parla=bit>otto
 // OGNUNO HA IL SUO AMBIENTE (Aldo, 17/12: "ognuno abbia il suo ambiente in cui stare quando è a riposo"): Ciak lo studio, Feng il giardino,
