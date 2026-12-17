@@ -180,10 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="ec519e9b19";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="8050999818";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=ec519e9b19"></script>
+<script src="scena.js?v=8050999818"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -745,7 +745,7 @@ const briVerso=()=>BRI_VERSI[Math.floor(Math.random()*BRI_VERSI.length)];
 // In pausa sta su un fiore dell'aiuola dei voti: in volo, fermo a mezz'aria, col becco nel fiore a prendere il nettare (Aldo, 16/12);
 // ogni tanto si tira indietro di un niente e torna, e ogni tanto cambia fiore.
 const BRI_LARGO=.6;
-function briFiori(){return BOTTEGA.piantine.filter(u=>u.tipo==='fiore'&&visto(u.g))}
+function briFiori(){return BOTTEGA.piantine.filter(u=>(u.tipo==='fiore'||u.testa)&&visto(u.g))}   // (u.testa = il fiore di Brí del giardino: altezza della sua testa)
 function briScatto(T,lav,daBit){
  if(daBit){briVicino=!briVicino;briAng+=(1.1+Math.random()*2.2)*(Math.random()<.5?-1:1);
   const r=briVicino?.7+Math.random()*.22:1.2+Math.random()*.85;
@@ -760,9 +760,10 @@ function briMuovi(T,dt){
  let beve=false;bit.head.getWorldPosition(briTesta);
  if(daBit){briMeta.copy(briTesta).add(briOff);   // attorno a Bit, ovunque sia (bancone, strada, computer)
   briMeta.x=cl(briMeta.x,-2.9,2.9);briMeta.y=cl(briMeta.y,1.1,3.5);briMeta.z=cl(briMeta.z,briTesta.z-.9,2.5);briGuarda.copy(briTesta)}
- else if(briFiore){briGuarda.set(0,.66,0);briFiore.g.localToWorld(briGuarda);
-  if(lav)briMeta.set(0,.72,.25).add(briOff);   // pensa per conto suo (gli ha scritto Aldo): a scatti sopra i fiori
-  else{beve=true;briMeta.set(0,.63,.335+Math.pow(Math.max(0,Math.sin(T*1.1)),8)*.07)}   // davanti al fiore, il becco dentro; ogni tanto un niente indietro
+ else if(briFiore){const dy=briFiore.testa?briFiore.testa-.6:0;   // il fiore di Brí del giardino ha la testa più in basso (.38): tutto scende di quanto
+  briGuarda.set(0,.66+dy,0);briFiore.g.localToWorld(briGuarda);
+  if(lav)briMeta.set(0,.72+dy,.25).add(briOff);   // pensa per conto suo (gli ha scritto Aldo): a scatti sopra i fiori
+  else{beve=true;briMeta.set(0,.63+dy,.335+Math.pow(Math.max(0,Math.sin(T*1.1)),8)*.07)}   // davanti al fiore, il becco dentro; ogni tanto un niente indietro
   briFiore.g.localToWorld(briMeta)}
  else{briMeta.set(-.5,1.5,.9);briGuarda.set(-.5,1.3,.62)}   // senza fiori: sospeso sopra il diario
  if(BRI_POSA){briMeta.copy(BRI_POSA);if(BRI_GUARDA)briGuarda.copy(BRI_GUARDA)}   // foto ricordo: sta fermo lì (e guarda Bit, o bguarda)
