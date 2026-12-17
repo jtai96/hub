@@ -180,9 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="862e46604c";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="dbc2c71693";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=862e46604c"></script>
+<script src="scena.js?v=dbc2c71693"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -346,7 +347,8 @@ const COSE=[[orb,'LA SFERA · parla con Bit',()=>apri('sfera')],[book,'IL DIARIO
  [GIARD.cancello,"IL GIARDINO DEI VOTI · un'aiuola per ogni votazione (clic: si entra)",()=>vai('giardino')],
  [STUDIO.portaG,'LO STUDIO DI CIAK · il cinema e il set (clic: si entra, o si esce in giardino)',()=>vai(zona==='studio'?'giardino':'studio')],[LAV.g,'I NUMERI DELLA BOTTEGA',()=>{}],
  [BAC.g,'LE VOTAZIONI · davanti quella in corso, a destra il registro',()=>{}],
- ...BOTTEGA.fatti.flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche}`,()=>{}])),   // gli oggetti della community
+ ...BOTTEGA.fatti.flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche}`,()=>{}])),
+ ...(MAGAZ.voxel||[]).flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche} · in magazzino, sezione VOXEL · 8 BIT`,()=>{}])),   // dopo 5 giorni di scaffale stanno da Otto   // gli oggetti della community
  ...BOTTEGA.piantine.flatMap(u=>[u.g,u.tag].map(o=>[o,`${u.chi} · ${u.perche}`,()=>{}]))];   // le piantine dell'aiuola dei voti (Aldo, 15/12): la scritta al passaggio; a spostarle una per una pensa BOTTEGA.elenco
 function cosaSotto(e){pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,C);
  const hit=ray.intersectObjects(COSE.map(c=>c[0]),true).find(h=>visto(h.object));if(!hit)return null;
@@ -384,7 +386,11 @@ function conLAiuola(o){const P=(self.BOTTEGA_POSTI||{}).posti||{};let r=o;
    if(r===o)r={...o};r[k]=[(a.terra.x0+a.terra.x1)/2+v[0]-b[0],a.terra.y1+v[1]-b[1]-.2,(a.terra.z0+a.terra.z1)/2+v[2]-b[2],v[3]]}});return r}
 // Quello che va al bot: i posti di adesso, più quelli che servono solo ai video. Un oggetto che qui sta nel giardino porta con sé
 // 'video:<id>' = dov'era prima in bottega (nei video il giardino non c'è ancora: vedi metti in video/bottega-oggetti.js).
+// Gli oggetti passati in magazzino (5 giorni di scaffale) qui non si spostano più, ma nei video stanno ancora dove li aveva messi Aldo:
+// il loro posto si tiene da parte (TENUTI) e torna al bot com'era.
+const TENUTI={};
 function perIlBot(o){const P=(self.BOTTEGA_POSTI||{}).posti||{},r={...SOLO_VIDEO,...o};
+ for(const id of MAGAZ.passati||[]){const v=TENUTI[id]||P[id];if(v&&!MOB.some(m=>m.id===id))r[id]=v}
  for(const k in o)if(!/^g:/.test(k)&&o[k][0]<-3.46){const v=r['video:'+k]||(P[k]&&P[k][0]>=-3.46?P[k]:null);if(v)r['video:'+k]=v}
  for(const k in r)if(k.startsWith('video:')){const v=o[k.slice(6)];if(!v||v[0]>=-3.46)delete r[k]}   // tornato in bottega: per i video vale di nuovo il posto vero
  return r}
@@ -480,7 +486,7 @@ function annulla(){if(presa)return;const s=STORIA.pop();if(!s)return;s.forEach(r
 function tuttoAPosto(){if(presa)return;ricorda();MOB.forEach(rimetti);salvaPosti()}
 function salvaPosti(){$('#posto').classList.toggle('on',MOB.some(m=>m.mosso));if(PROVA||LEGGERA)return;
  const o={};MOB.forEach(m=>{if(m.mosso)o[m.id]=[m.x,m.y,m.z,m.g.rotation.y].map(v=>+v.toFixed(4))});
- try{localStorage.setItem(POSTI_K,JSON.stringify(o))}catch(e){}mandaPosti(perIlBot(o))}
+ try{localStorage.setItem(POSTI_K,JSON.stringify({...TENUTI,...o}))}catch(e){}mandaPosti(perIlBot(o))}
 // i posti vanno anche al bot (bot/posti.json): i video mettono gli oggetti come sono qui (Aldo, 14/12: "nei video i modelli messi come nella stanza")
 let mandaT=0,daMandare=null;function mandaPosti(o){daMandare=o;clearTimeout(mandaT);mandaT=setTimeout(rimandaPosti,700)}
 function rimandaPosti(){const o=daMandare;if(!o)return;api('/api/posti',{method:'POST',body:JSON.stringify({posti:o})}).then(()=>{if(daMandare===o)daMandare=null}).catch(()=>{})}
@@ -490,6 +496,7 @@ function caricaPosti(){
  if(LEGGERA){applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}   // sul sito: quelli scritti in scena.js, poi quelli di stato.json (aggiornaStato)
  if(PROVA){if(QS.has('posti'))applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}
  let o=null;try{const t=localStorage.getItem(POSTI_K);if(t!=null)o=JSON.parse(t)||{}}catch(e){}
+ if(o)for(const id of MAGAZ.passati||[])if(Array.isArray(o[id]))TENUTI[id]=o[id];
  if(o)mandaPosti(perIlBot(o));                 // com'è la stanza su questo PC: la mando subito anche al bot, per i video
  else o=(self.BOTTEGA_POSTI||{}).posti||{};    // qui non si è mai spostato niente: quelli salvati sul disco
  applicaPosti(o)}
@@ -841,7 +848,7 @@ const AIUTO_STILI={
   posti:[[-.8,-1.85,'misura',-.8,-3],[.6,-1.85,'appunta',.6,-3],[1.7,-1.85,'misura',1.7,-3],[2.6,-.3,'pensa',0,.4],[2.3,1.65,'misura',2.3,3],[-2.8,.45,'appunta',-2,-1.3]],
   accessori(v,h){box(.24,.2,.24,HAIR,0,.5,-.12,h);box(.03,.03,.34,'#FFD23F',.36,.1,.02,h);box(.03,.03,.05,INK,.36,.1,.21,h);
    const r=grp(v.fL,0,-.2,.08);box(.11,.11,.56,'#FBF6EA',0,0,0,r);box(.12,.12,.07,'#3E8E6B',0,0,0,r)}},
- otto:{nome:'OTTO · il magazziniere (aspetta il suo incarico)',maglia:'#E9E1D0',grembiule:'#8B5E3C',tasca:'#FFD23F',gambe:'#5B6B8A',ciocca:'#FFA23F',lunghi:false,casa:[2.85,-1.7],zona:'magazzino',riposo:MAGAZ.posti,maschio:true,
+ otto:{nome:'OTTO · il magazziniere: il negozio e le vendite',maglia:'#E9E1D0',grembiule:'#8B5E3C',tasca:'#FFD23F',gambe:'#5B6B8A',ciocca:'#FFA23F',lunghi:false,casa:[2.85,-1.7],zona:'magazzino',riposo:MAGAZ.posti,maschio:true,
   versi:['uno scatolone, due scatoloni…','dove lo metto?','questo va in corsia tre','pesa, eh','quanto spazio…','la roba di Aldo non la tocco: frana','aspetto ordini'],posti:[],guarda:()=>V3(0,0,-.3),
   accessori(v,h,b){box(.72,.14,.56,'#E8862E',0,.37,-.02,h);box(.5,.04,.26,'#C96A1A',0,.31,.34,h);
    v.scatola=grp(b,0,.74,.5);box(.52,.4,.42,'#B98A5A',0,0,0,v.scatola);box(.1,.41,.43,'#E9D9B8',0,0,0,v.scatola)}}};
@@ -870,7 +877,7 @@ function faiAiutante(id){
  COSE.push([g,st.nome,()=>aiutoDice(v,st.versi[Math.floor(Math.random()*st.versi.length)],'pensa',2.8)]);
  return v}
 for(const id of ['ciak','feng','otto'])AIUTI[id]=faiAiutante(id);
-if(AIUTO_PROVA)for(const id of ['ciak','feng'])if(AIUTO_PROVA===id||AIUTO_PROVA==='tutti')AIUTI[id].lav=true;
+if(AIUTO_PROVA)for(const id of ['ciak','feng','otto'])if(AIUTO_PROVA===id||AIUTO_PROVA==='tutti')AIUTI[id].lav=true;
 // OGNUNO HA IL SUO AMBIENTE (Aldo, 17/12: "ognuno abbia il suo ambiente in cui stare quando è a riposo"): Ciak lo studio, Feng il giardino,
 // Otto il magazzino. A riposo girano lì, tra i posti di `riposo` (li dà l'ambiente); quando lavorano vengono in bottega di corsa, passando
 // dalle porte, e a fine turno tornano a casa. v.zona = dove sono adesso. PASSI = le porte, da una parte e dall'altra; STRADE = che luoghi
@@ -962,7 +969,7 @@ function posFumettiA(){for(const v of Object.values(AIUTI)){const f=v.fum;if(!f.
  f.style.transform=`translate(${Math.round(cl(x+10,6,innerWidth-206))}px,${Math.round(cl(y-h-4,56,innerHeight-h-40))}px)`}}
 // dalla diretta (solo nell'app di Aldo): lo strumento che usano, i pensieri una frase alla volta, e alla fine cosa hanno fatto
 function aiutiSente(A){if(!A||AIUTO_PROVA)return;
- for(const id of ['ciak','feng']){const a=A[id],v=AIUTI[id];if(!a)continue;v.lav=!!a.attiva;
+ for(const id of ['ciak','feng','otto']){const a=A[id],v=AIUTI[id];if(!a)continue;v.lav=!!a.attiva;
   if(a.attiva){const usa=(a.passi||[]).filter(p=>p.tipo==='usa'&&p.n>v.visto).at(-1),p=(a.passi||[]).filter(x=>x.tipo==='pensa').at(-1);
    if(usa){v.visto=usa.n;aiutoDice(v,'🔧 '+corto(usa.testo,70),'usa',3);v.vero=now()+3}
    else if(p&&now()>v.vero+1.5){const fr=(p.testo.match(/[^.!?…]+[.!?…]+/g)||[]).map(x=>x.trim()).filter(x=>x.length>8).at(-1);
@@ -1079,7 +1086,7 @@ async function aggiornaStato(){
   let lav=!!j.lavora&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;if(PROVA)lav=PROVA!=='riposo';
   if(lav!==pensa){pensa=lav;posa(pensa?'think':'happy',pensa?'hands':'rest');disegnaFumetti()}
   if(!BRI_PROVA){briLav=!!j.bri&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;briDa='bit'}
-  if(!AIUTO_PROVA&&j.aiutanti)for(const id of ['ciak','feng'])AIUTI[id].lav=!!j.aiutanti[id]&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;   // degli aiutanti il sito sa solo se lavorano   // di Brí il sito sa solo se ronza attorno a Bit
+  if(!AIUTO_PROVA&&j.aiutanti)for(const id of ['ciak','feng','otto'])AIUTI[id].lav=!!j.aiutanti[id]&&Date.now()-new Date(j.aggiornato||0)<STATO_SCADE;   // degli aiutanti il sito sa solo se lavorano   // di Brí il sito sa solo se ronza attorno a Bit
   const st=$('#stato');st.className=pensa?'pensa':'';st.querySelector('span').textContent=statoTesto();
   const kp=JSON.stringify(j.posti||{});if(postiVisti===null)postiVisti=JSON.stringify((self.BOTTEGA_POSTI||{}).posti||{});
   if(kp!==postiVisti){postiVisti=kp;MOB.forEach(rimetti);applicaPosti(j.posti||{});if(ECO)DINAMICI?fondi():misura()}
