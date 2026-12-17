@@ -1030,7 +1030,10 @@ const BOTTEGA=(()=>{
    const b=new THREE.Box3();pezzi.forEach(p=>b.expandByObject(p));if(b.isEmpty())continue;
    if(b.min.y<-1||Math.abs(b.min.x)>6||Math.abs(b.min.z)>6)continue;   // nascosto fuori dalla stanza apposta dall'episodio (es. jar a 9,-9,9): resta nascosto
    const g=grp(S,(b.min.x+b.max.x)/2,b.min.y,(b.min.z+b.max.z)/2),hz=(b.max.z-b.min.z)/2;pezzi.forEach(p=>g.attach(p));if(e.tag)g.attach(e.tag);
-   const v=posti[e.id];if(!Array.isArray(v)||v.length<4||!v.every(Number.isFinite))continue;   // non spostato: resta a casa
+   // (17/12) Nell'app c'è il giardino, nei video non ancora. 'video:<id>' = il posto per i video di un oggetto che nell'app sta nel giardino
+   // (lo scrive l'app: è dov'era prima). E un posto oltre il muro di sinistra, in un video senza giardino, non vale: l'oggetto resta a casa.
+   let v=!ilGiardino&&posti['video:'+e.id]||posti[e.id];if(Array.isArray(v)&&!ilGiardino&&v[0]<-3.46)v=null;
+   if(!Array.isArray(v)||v.length<4||!v.every(Number.isFinite))continue;   // non spostato: resta a casa
    g.position.set(v[0],v[1],v[2]);g.rotation.y=v[3];n++;
    if(e.tag){const r=v[3],suRip=rip.some(q=>Math.abs(q.max.y-v[1])<.02&&v[0]>q.min.x&&v[0]<q.max.x&&v[2]>q.min.z-.03&&v[2]<q.max.z+.03);
     if(suRip){const dz=-2.32-v[2];e.tag.rotation.set(0,-r,0);e.tag.position.set(-Math.sin(r)*dz,-.09,Math.cos(r)*dz)}   // appeso al bordo del ripiano

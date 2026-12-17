@@ -180,9 +180,9 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="ba9f89609d";   // nell'app si vedono tutti gli oggetti della community</script>
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="862e46604c";   // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=ba9f89609d"></script>
+<script src="scena.js?v=862e46604c"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -258,7 +258,7 @@ let drag=null,mx=0,my=0;
 // [x, y, z del punto guardato, giro, alzo, distanza]. Ci si sposta coi pulsanti in alto, cliccando le porte, o col doppio clic su un posto di là.
 const ZONE={
  bottega:{cam:{x:[-3.15,3.15],y:[.3,4.1],z:[-2.2,6.6]},guarda:{x:[-3.1,3.1],y:[.25,3.9],z:[-2.6,3]}},
- giardino:{cam:{x:[GIARD.x0+.75,-3.75],y:[.3,5.2],z:[GIARD.z0+.75,6.6]},guarda:{x:[GIARD.x0+1,-3.95],y:[.25,3.6],z:[GIARD.z0+1,2.9]},vista:[-10.25,.8,-2.2,.35,.42,8.5]},
+ giardino:{cam:{x:[GIARD.x0+.75,-3.75],y:[.3,5.2],z:[GIARD.z0+.75,6.6]},guarda:{x:[GIARD.x0+1,-3.95],y:[.25,3.6],z:[GIARD.z0+1,2.9]},vista:[-10.25,.8,-2.2,.55,.42,8.5]},
  studio:{cam:{x:[-3.1,3.1],y:[.3,3.95],z:[-8.9,-3.3]},guarda:{x:[-2.9,2.9],y:[.25,3.6],z:[-8.7,-3.5]},vista:[1.2,1.5,-5.7,-2,.2,4.8]},
  magazzino:{cam:{x:[3.85,31.1],y:[.3,5.6],z:[-15.35,2]},guarda:{x:[4.3,30.6],y:[.25,5],z:[-14.9,1.7]},vista:[10.5,1.5,-2.9,-1.32,.2,6.4]}};
 let zona=ZONE[QS.get('zona')]?QS.get('zona'):'bottega',CAM=ZONE[zona].cam,portaK=0;   // zona = il luogo dove sta la camera (?zona=… per le foto di prova)
@@ -376,7 +376,18 @@ function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g,
 // in giardino (stanzaDi sceglie tra bottega e giardino dal punto); le aiuole del giardino stanno ferme, la loro terra è un piano d'appoggio.
 // SOLO_VIDEO = i posti salvati quando l'aiuola era sul marciapiede: l'app non li usa più, ma li rimanda al bot com'erano, per i video.
 const MOB=[],SOLIDI=[],STORIA=[],STANZA={x:[-3.32,3.32],z:[-2.95,3.4]},STANZA_G={x:[GIARD.x0+.65,GIARD.x1-.12],z:[GIARD.z0+.65,GIARD.z1-.12]},stanzaDi=x=>x<-3.46?STANZA_G:STANZA,POSTI_K='bottega-posti';
-const SOLO_VIDEO=Object.fromEntries(Object.entries((self.BOTTEGA_POSTI||{}).posti||{}).filter(([k])=>/^(v:|aiuola:)/.test(k)));
+const SOLO_VIDEO=Object.fromEntries(Object.entries((self.BOTTEGA_POSTI||{}).posti||{}).filter(([k])=>/^(v:|aiuola:|video:)/.test(k)));
+// Quello che Aldo aveva posato sulla vecchia aiuola del marciapiede (il vasetto) la segue nel giardino: stesso punto, sulla terra della sua aiuola.
+function conLAiuola(o){const P=(self.BOTTEGA_POSTI||{}).posti||{};let r=o;
+ GIARD.aiuole.forEach((a,i)=>{const b=o['aiuola:'+a.aperta]||P['aiuola:'+a.aperta]||(i?null:[BOTTEGA.AIUOLA.x,BOTTEGA.AIUOLA.y,BOTTEGA.AIUOLA.z,0]);if(!Array.isArray(b)||Math.abs(b[3])>.01)return;
+  for(const k in o){const v=o[k];if(/^(v:|g:|aiuola:|video:)/.test(k)||!Array.isArray(v)||Math.abs(v[0]-b[0])>2.125||Math.abs(v[2]-b[2])>.43||v[1]<b[1]+.15||v[1]>b[1]+.32)continue;
+   if(r===o)r={...o};r[k]=[(a.terra.x0+a.terra.x1)/2+v[0]-b[0],a.terra.y1+v[1]-b[1]-.2,(a.terra.z0+a.terra.z1)/2+v[2]-b[2],v[3]]}});return r}
+// Quello che va al bot: i posti di adesso, più quelli che servono solo ai video. Un oggetto che qui sta nel giardino porta con sé
+// 'video:<id>' = dov'era prima in bottega (nei video il giardino non c'è ancora: vedi metti in video/bottega-oggetti.js).
+function perIlBot(o){const P=(self.BOTTEGA_POSTI||{}).posti||{},r={...SOLO_VIDEO,...o};
+ for(const k in o)if(!/^g:/.test(k)&&o[k][0]<-3.46){const v=r['video:'+k]||(P[k]&&P[k][0]>=-3.46?P[k]:null);if(v)r['video:'+k]=v}
+ for(const k in r)if(k.startsWith('video:')){const v=o[k.slice(6)];if(!v||v[0]>=-3.46)delete r[k]}   // tornato in bottega: per i video vale di nuovo il posto vero
+ return r}
 let presa=null,puntoNuovo=null,ultimaPresa=-9999,PAVIMENTO=null,TAVOLO=null,tavoloVisto='',TERRENI=[];
 function terreno(x,z){let b=null;for(const s of TERRENI)if(x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1&&(!b||s.y1>b.y1))b=s;return b||PAVIMENTO}   // il terreno più alto sotto quel punto
 const figlioDi=(o,g)=>{for(;o;o=o.parent)if(o===g)return true;return false};
@@ -469,7 +480,7 @@ function annulla(){if(presa)return;const s=STORIA.pop();if(!s)return;s.forEach(r
 function tuttoAPosto(){if(presa)return;ricorda();MOB.forEach(rimetti);salvaPosti()}
 function salvaPosti(){$('#posto').classList.toggle('on',MOB.some(m=>m.mosso));if(PROVA||LEGGERA)return;
  const o={};MOB.forEach(m=>{if(m.mosso)o[m.id]=[m.x,m.y,m.z,m.g.rotation.y].map(v=>+v.toFixed(4))});
- try{localStorage.setItem(POSTI_K,JSON.stringify(o))}catch(e){}mandaPosti({...SOLO_VIDEO,...o})}
+ try{localStorage.setItem(POSTI_K,JSON.stringify(o))}catch(e){}mandaPosti(perIlBot(o))}
 // i posti vanno anche al bot (bot/posti.json): i video mettono gli oggetti come sono qui (Aldo, 14/12: "nei video i modelli messi come nella stanza")
 let mandaT=0,daMandare=null;function mandaPosti(o){daMandare=o;clearTimeout(mandaT);mandaT=setTimeout(rimandaPosti,700)}
 function rimandaPosti(){const o=daMandare;if(!o)return;api('/api/posti',{method:'POST',body:JSON.stringify({posti:o})}).then(()=>{if(daMandare===o)daMandare=null}).catch(()=>{})}
@@ -479,10 +490,10 @@ function caricaPosti(){
  if(LEGGERA){applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}   // sul sito: quelli scritti in scena.js, poi quelli di stato.json (aggiornaStato)
  if(PROVA){if(QS.has('posti'))applicaPosti((self.BOTTEGA_POSTI||{}).posti||{});return}
  let o=null;try{const t=localStorage.getItem(POSTI_K);if(t!=null)o=JSON.parse(t)||{}}catch(e){}
- if(o)mandaPosti({...SOLO_VIDEO,...o});        // com'è la stanza su questo PC: la mando subito anche al bot, per i video
+ if(o)mandaPosti(perIlBot(o));                 // com'è la stanza su questo PC: la mando subito anche al bot, per i video
  else o=(self.BOTTEGA_POSTI||{}).posti||{};    // qui non si è mai spostato niente: quelli salvati sul disco
  applicaPosti(o)}
-function applicaPosti(o){
+function applicaPosti(o){o=conLAiuola(o);
  MOB.forEach(m=>{const v=o[m.id];if(!Array.isArray(v)||v.length<4||!v.every(Number.isFinite))return;
   const ST=stanzaDi(v[0]);if(v[0]<ST.x[0]||v[0]>ST.x[1]||v[2]<ST.z[0]||v[2]>ST.z[1]||v[1]<-.01||v[1]>4.2)return;
   stacca(m);m.x=v[0];m.y=v[1];m.z=v[2];m.g.rotation.y=v[3];m.mosso=true});
