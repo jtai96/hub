@@ -253,14 +253,15 @@ const BOTTEGA=(()=>{
  const oggiDalVivo=()=>{if(!self.BOTTEGA_DAL_VIVO)return 0;if(self.BOTTEGA_OGGI>0)return +self.BOTTEGA_OGGI;
   const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome'}).format(new Date()).split('-').map(Number);return Math.floor((Date.UTC(p[0],p[1]-1,p[2])-INIZIO)/864e5)+1};
  const passato=u=>!!self.BOTTEGA_DAL_VIVO&&u.ripiano!=null&&u.ogg!=='piantina'&&oggiDalVivo()>=arrivoDi(u)+SCAFFALE_GIORNI;   // è già in magazzino?
- const VENDUTI=new Set((((self.BOTTEGA_VENDITE||{}).venduti)||[]).map(v=>String(v&&v.id!=null?v.id:v)));
+ const VENDUTI=new Set([...(((self.BOTTEGA_VENDITE||{}).venduti)||[]),...(self.BOTTEGA_PROVA_VENDUTI||[])].map(v=>String(v&&v.id!=null?v.id:v)));   // (PROVA_VENDUTI: solo per le foto di controllo, ?prova=…&venduti=id;id)
  let texVenduto=null;
  // il cartellino rosso sopra un oggetto venduto: è attaccato a lui (se lo sposti viene con lui). alto = dove finisce l'oggetto
- function cartelloVenduto(g,alto){
+ function cartelloVenduto(g,alto,croce){
   if(alto==null){g.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(g),p=g.getWorldPosition(new THREE.Vector3());alto=b.isEmpty()?.35:Math.min(1.2,Math.max(.12,b.max.y-p.y))}
   texVenduto=texVenduto||canvasTex(256,96,(c,w,h)=>{c.fillStyle='#D7263D';c.fillRect(0,0,w,h);c.strokeStyle='#FFFFFF';c.lineWidth=7;c.strokeRect(7,7,w-14,h-14);
    c.fillStyle='#FFFFFF';c.font='900 50px "DM Sans", sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('VENDUTO',w/2,h/2+3)});
-  const m=box(.3,.112,.012,new THREE.MeshStandardMaterial({map:texVenduto,roughness:.7}),0,alto+.09,0,g);m.rotation.z=.1;m.rotation.y=-g.rotation.y;return m}
+  const m=box(.3,.112,.012,new THREE.MeshStandardMaterial({map:texVenduto,roughness:.7}),0,alto+.09,0,g);m.rotation.z=.1;m.rotation.y=-g.rotation.y;
+  if(croce){const m2=box(.3,.112,.012,m.material,0,alto+.09,0,g);m2.rotation.y=m.rotation.y+Math.PI/2;m.rotation.z=0}return m}   // croce = due cartellini in croce (sui piedistalli, che si guardano da ogni parte)
  const fatti=[],piantine=[];   // fatti = gli oggetti degli scaffali (si spostano uno per uno) · piantine = quelle dell'aiuola (anche loro una per una, e con lei quando si sposta lei)
  let laAiuola=null;
  // mette sugli scaffali gli oggetti arrivati entro il giorno `fino` (nell'app: tutti). Ridà [{chi, g, tag, tex, …}].
@@ -985,7 +986,7 @@ const BOTTEGA=(()=>{
   for(let i=0;i<nP;i++){const x=9.6+i*2.3,z=-3.75,n=nomi[i],p=grp(g,x,0,z);box(.8,.7,.8,BIANCO,0,.36,0,p);box(.9,.05,.9,'#D9D3C7',0,.735,0,p);
    const t=tela(384,112,(c,w,h)=>{c.fillStyle=n?INK:'#EFE7D6';c.fillRect(0,0,w,h);scrivi(c,n?`N.${i+1} · ${String(n).toUpperCase()}`:'posto libero',w/2,h/2+4,n?58:50,700,n?PIXEL:MANO,n?GIALLO:'#8A7A60',w-30)});
    targa(.7,.2,t,p,0,.4,.405);
-   if(n){const gi=grp(p,0,.76,0),m=modello(n,.62);if(m){gi.add(m);giostre.push(gi)}if(VENDUTI.has('m:'+n))cartelloVenduto(p,1.42)}}
+   if(n){const gi=grp(p,0,.76,0),m=modello(n,.62);if(m){gi.add(m);giostre.push(gi)}if(VENDUTI.has('m:'+n))cartelloVenduto(p,1.42,true)}}
   // l'insegna della sezione, appesa sopra i piedistalli (si legge dalle due parti)
   const xP=9.6+(nP-1)*1.15,tSez=(t,col)=>tela(1024,200,(c,w,h)=>{c.fillStyle='#2A2B33';c.fillRect(0,0,w,h);c.strokeStyle=col;c.lineWidth=12;c.strokeRect(10,10,w-20,h-20);scrivi(c,t,w/2,h/2+6,120,700,PIXEL,col,w-90)});
   const tM3=tSez('MODELLI 3D',GIALLO);[[0,.012],[Math.PI,-.012]].forEach(([ry,dz])=>targa(3,.58,tM3,g,xP,3.3,-3.75+dz,ry));[-1.3,1.3].forEach(dx=>liscio(.02,H-3.59,.02,INK,xP+dx,(H+3.59)/2,-3.75,g));
