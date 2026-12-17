@@ -180,10 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="d9f2969a19";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="404bafa71d";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=d9f2969a19"></script>
+<script src="scena.js?v=404bafa71d"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -247,7 +247,7 @@ let VIA=[V3(.35,0,-.55),V3(-1.15,0,PC.posto.z),V3(PC.posto.x,0,PC.posto.z)];
 let TRATTI=VIA.slice(1).map((b,i)=>({a:VIA[i],b,l:VIA[i].distanceTo(b)})),LUNGO=TRATTI.reduce((s,t)=>s+t.l,0);
 function puntoA(s){for(const t of TRATTI){if(s<=t.l)return [t.a.clone().lerp(t.b,s/t.l),t];s-=t.l}const t=TRATTI.at(-1);return [t.b.clone(),t]}
 const angolo=(a,b,k)=>a+((((b-a)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI)*k;   // gira dalla parte più corta
-let cammino=PROVA==='lavoro'?LUNGO:PROVA==='cammina'?LUNGO*.42:0,passo=0,compito='';   // metri fatti verso il computer (0 = al bancone)
+let cammino=PROVA==='lavoro'?LUNGO:PROVA==='cammina'?LUNGO*.42:0,passo=0,compito='',BIT_PC=false;   // metri fatti verso il computer (0 = al bancone)
 
 // ---------- camera: si gira intorno al bancone (e segue Bit quando va al computer) ----------
 const TGT=V3(.35,1.95,-.3),TGT_PC=V3(-1.55,1.85,-1.2);let YAW_PC=-.42;   // al computer la camera gira a sinistra: così il registratore non copre Bit
@@ -287,11 +287,32 @@ function vai(z,p,subito){if(!ZONE[z]||z===zona&&!p)return;
  if(subito||PROVA){fa();return}
  const velo=$('#velo');velo.classList.add('on');setTimeout(()=>{fa();setTimeout(()=>velo.classList.remove('on'),70)},190)}
 document.querySelectorAll('#luoghi button').forEach(b=>b.onclick=()=>{b.blur();if(b.dataset.zona==='bottega'&&zona==='bottega')liberaOff();else vai(b.dataset.zona)});
-function spostaDi(dx,dz){tgLT.addScaledVector(V3(Math.cos(yaw),0,-Math.sin(yaw)),dx).addScaledVector(V3(-Math.sin(yaw),0,-Math.cos(yaw)),dz);dentro(tgLT)}
+// LE PORTE SI ATTRAVERSANO CAMMINANDO (Aldo, 17/12: «muri invisibili noiosi, le porte sono aperte ma non attraversabili se non clicchi la label»):
+// quando il punto guardato spinge contro il bordo del luogo proprio davanti a una porta (apre = le z dove c'è il varco), si passa nel luogo di là,
+// senza velo. Vicino a una porta la camera può stare da tutt'e due i lati (camPorte). Il muro della facciata si passa solo dalla porta (muroFronte).
+const GZ=GIARD.portaBottega[0][1],MZ=SG.z0,SZ=STUDIO.portaGiardino[0][1];
+const PORTE=[
+ {da:'bottega',a:'giardino',dir:-1,apre:[[GZ-.6,GZ+.6],[2.5,2.9]]},{da:'giardino',a:'bottega',dir:1,apre:[[GZ-.6,GZ+.6],[2.5,2.9]]},   // porta a vetri e marciapiede
+ {da:'bottega',a:'magazzino',dir:1,apre:[[MZ-.65,MZ+.65]]},{da:'magazzino',a:'bottega',dir:-1,apre:[[MZ-.65,MZ+.65]]},                   // la porta di Aldo
+ {da:'giardino',a:'studio',dir:1,apre:[[SZ-.6,SZ+.6]]},{da:'studio',a:'giardino',dir:-1,apre:[[SZ-.6,SZ+.6]]}];                              // la porta dello studio
+function varca(p){const G=ZONE[zona].guarda;
+ for(const q of PORTE){if(q.da!==zona)continue;
+  if((p.x-G.x[q.dir<0?0:1])*q.dir>0&&q.apre.some(([a,b])=>p.z>a&&p.z<b)){const N=ZONE[q.a].guarda;zona=q.a;segnaZona();p.x=q.dir<0?N.x[1]-.05:N.x[0]+.05;return true}}return false}
+function camPorte(t){const Z=ZONE[zona];
+ for(const q of PORTE){if(q.da!==zona)continue;
+  if(Math.abs(t.x-Z.guarda.x[q.dir<0?0:1])<3.2&&q.apre.some(([a,b])=>t.z>a-1.3&&t.z<b+1.3)){const A=Z.cam,B=ZONE[q.a].cam,u=k=>[Math.min(A[k][0],B[k][0]),Math.max(A[k][1],B[k][1])];return{x:u('x'),y:u('y'),z:u('z')}}}
+ return Z.cam}
+const FORO=[1.4,2.6];   // il varco della porta d'ingresso (x): il resto della facciata, vetrina compresa, non si passa
+function muroFronte(a,p){if(Math.abs(p.x)>3.6||p.x>FORO[0]&&p.x<FORO[1])return;if(a.z<2.2)p.z=Math.min(p.z,2.05);else p.z=Math.max(p.z,2.35)}
+function spostaDi(dx,dz){const p=tgLT.clone().addScaledVector(V3(Math.cos(yaw),0,-Math.sin(yaw)),dx).addScaledVector(V3(-Math.sin(yaw),0,-Math.cos(yaw)),dz);
+ if(!varca(p)&&zona==='bottega')muroFronte(tgLT,p);
+ tgLT.copy(p);dentro(tgLT)}
 function tasti(dt){const h=k=>TASTI.has(k)?1:0,v=(zona==='magazzino'?5:zona==='giardino'?3.2:2.2)*dt;   // nei posti grandi si cammina più svelti
  const av=h('w')+h('arrowup')-h('s')-h('arrowdown'),dx=h('d')+h('arrowright')-h('a')-h('arrowleft');if(av||dx)spostaDi(Math.sign(dx)*v,Math.sign(av)*v);
  yawT+=(h('q')-h('e'))*1.6*dt;if(h('r')||h('f')){tgLT.y+=(h('r')-h('f'))*v;dentro(tgLT)}}
 front.traverse(o=>{if(o.isMesh)o.castShadow=false});   // vetrina e porta compaiono quando la camera entra in bottega: non devono cambiare la luce
+// la porta d'ingresso ha un cardine a sinistra e si apre verso la strada quando ci si avvicina camminando (Aldo, 17/12)
+const PERNO=new THREE.Group();PERNO.position.set(1.4,0,2.2);front.add(PERNO);PERNO.add(door);door.position.set(.5,0,0);let portaFK=0;
 frame.addEventListener('contextmenu',e=>e.preventDefault());
 // COL DITO (Aldo, 15/12: "la navigazione fa cagare, non riesco a guardarmi attorno"): un dito = gira · due dita = avvicina/allontana (pizzico)
 // e spostati (trascinandole insieme) · doppio tocco = vai a guardare lì. DITA = le dita sullo schermo; due = il gesto a due dita in corso.
@@ -608,13 +629,14 @@ function frameLoop(){
  // Bit va al computer quando lavora davvero (usa uno strumento) e torna al bancone quando ha finito; se risponde e basta resta al bancone
  const vaPC=alLavoro(),meta=vaPC?LUNGO:0,verso=Math.sign(meta-cammino),fermo=PROVA==='cammina';
  if(!fermo&&verso)cammino=verso>0?Math.min(meta,cammino+.95*dt):Math.max(meta,cammino-.95*dt);
- const cammina=fermo||cammino!==meta,alPC=vaPC&&!cammina&&cammino===LUNGO;
+ const cammina=fermo||cammino!==meta,alPC=vaPC&&!cammina&&cammino===LUNGO;BIT_PC=vaPC||cammino>LUNGO*.6;   // Bit al computer (o ci sta arrivando)
  const [pos,tr]=puntoA(cammino);if(cammina)passo+=dt*8.5;
  const sw=cammina?Math.sin(passo)*.5:0,dir=tr.b.clone().sub(tr.a).multiplyScalar(fermo?1:verso||1);
  bit.root.rotation.y=angolo(bit.root.rotation.y,cammina?Math.atan2(dir.x,dir.z):alPC?PC.faccia:0,.14);
  // la porta di Aldo si apre quando si entra nel magazzino, o quando un aiutante ci passa; il magazzino si disegna solo allora.
  // Lo studio di Ciak si disegna solo dal giardino e da dentro (dalla bottega e dal magazzino non si vede: è dietro il muro).
- portaK=lerp(portaK,zona==='magazzino'||aiutoAllaPorta()?1:0,.08);SG.apri(portaK<.004?0:portaK);
+ portaK=lerp(portaK,zona==='magazzino'||aiutoAllaPorta()||zona==='bottega'&&libera&&tgLT.x>2&&Math.abs(tgLT.z-MZ)<1.5?1:0,.08);SG.apri(portaK<.004?0:portaK);
+ portaFK=lerp(portaFK,zona==='bottega'&&libera&&Math.hypot(tgLT.x-1.9,tgLT.z-2.2)<1.7?1:0,.1);PERNO.rotation.y=-1.55*(portaFK<.004?0:portaFK);   // la porta d'ingresso si apre verso la strada
  {const vm=zona==='magazzino'||portaK>.02,vs=zona==='giardino'||zona==='studio';
   if(vm!==MAGAZ.g.visible||vs!==STUDIO.g.visible){MAGAZ.g.visible=vm;STUDIO.g.visible=vs;if(ECO&&DINAMICI)try{fondi()}catch(e){console.warn('fondi',e)}}}
  bit.root.position.set(pos.x,cammina?Math.abs(Math.cos(passo))*.035:Math.sin(T*2)*.015,pos.z);
@@ -627,9 +649,12 @@ function frameLoop(){
  kl=libera?1:kl<.002?0:lerp(kl,0,.06);tgL.lerp(tgLT,.12);
  const kc=ease(cl(cammino/LUNGO)),tg=tgNow.copy(TGT).lerp(TGT_PC,kc).lerp(tgL,kl),yw=ywNow=yaw+YAW_PC*kc*(1-kl);
  const dv=V3(Math.sin(yw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yw)*Math.cos(pitch));
+ CAM=camPorte(tg);
  const P=tg.clone().addScaledVector(dv,Math.max(.3,Math.min(dist,finoAlMuro(tg,dv)-.05)));   // se c'è un muro in mezzo, la camera si avvicina
  P.x+=Math.sin(T*.4)*.02;P.y+=Math.sin(T*.33+1)*.012;dentroCam(P);C.position.copy(P);C.lookAt(tg);
- front.visible=P.z<2;   // da dentro la bottega si vedono vetrina e porta; da fuori no, se no coprirebbero tutto
+ // la facciata (Aldo, 17/12: «da fuori la bottega non hai il muro frontale»): c'è sempre, tranne nella vista di partenza (camera in strada che guarda dentro
+ // la bottega seguendo Bit, a spaccato). Appena si cammina (libera), si gira di lato o si è in un altro luogo, il muro c'è.
+ {const y0=qn('yaw',.12),d=((yawT-y0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,spaccato=!libera&&zona==='bottega'&&P.z>=2&&tg.z<2.2&&Math.abs(d)<.6;front.visible=!spaccato}
  STUDIO.tetto.visible=front.visible;   // il piano di sopra, visto dal giardino: c'è quando c'è la facciata
  // Bit
  const kv=keyAt(K,T);let [aRx,aR,aLx,aL]=kv.a,[hx,hy,hz]=kv.h;
@@ -1017,11 +1042,13 @@ function aiutoParlando(v,T){const p=v.parla;if(!p)return;const o=p.con==='bit'?n
 const SGAB_H=.85,SGAB=grp(S,0,0,0);SGAB.visible=false;
 box(.4,.06,.4,'#B98A5A',0,SGAB_H-.03,0,SGAB);box(.3,.03,.3,'#8C5A3C',0,SGAB_H*.4,0,SGAB);[[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]].forEach(([x,z])=>box(.05,SGAB_H-.06,.05,'#8C5A3C',x,(SGAB_H-.06)/2,z,SGAB));
 let aiutoAlPC=false;
-function aiutoAlComputer(v,T,dt){const vuole=v.pc&&v.lav,g=v.g,f=PC.faccia||0,px=PC.posto.x,pz=PC.posto.z,bx=px-Math.sin(f)*.55,bz=pz-Math.cos(f)*.55,tx=px+Math.sin(f)*.5,tz=pz+Math.cos(f)*.5;
+// (Aldo, 17/12) se al computer c'è anche Bit, l'aiutante si mette di lato (sgabello compreso): se no si compenetrano
+const PC_LATO=.62;
+function aiutoAlComputer(v,T,dt){v.lato=lerp(v.lato||0,BIT_PC?PC_LATO:0,Math.min(1,dt*3));const vuole=v.pc&&v.lav,g=v.g,f=PC.faccia||0,px=PC.posto.x+Math.cos(f)*v.lato,pz=PC.posto.z-Math.sin(f)*v.lato,bx=px-Math.sin(f)*.55,bz=pz-Math.cos(f)*.55,tx=px+Math.sin(f)*.5,tz=pz+Math.cos(f)*.5;
  if(!v.pcFase){if(!vuole||Object.values(AIUTI).some(w=>w!==v&&w.pcFase))return;
   const via=aiutoStrada(v,bx,bz,'bottega');v.pcFase='va';v.parla=null;v.meta=[bx,bz,'bottega'];if(via){v.via=via;v.fase='va';v.corre=true;v.dMin=9;v.dT=T}else{v.via=[];v.fase='fa';g.position.set(bx,0,bz);v.zona='bottega'}return}
  if(v.pcFase==='va'){if(!vuole){v.pcFase=null;return}if(v.fase==='va')return;v.pcFase='tira';v.pcT=T;SGAB.visible=true;SGAB.position.set(tx,0,tz);SGAB.rotation.y=f;aiutoDice(v,'🪑 oplà!','pensa',1.8)}
- const t=T-v.pcT;v.fase='fa';v.finoA=T+1;v.gx=px+Math.sin(f)*3;v.gz=pz+Math.cos(f)*3||1e-4;
+ const t=T-v.pcT;v.fase='fa';v.finoA=T+1;v.gx=PC.posto.x+Math.sin(f)*3;v.gz=PC.posto.z+Math.cos(f)*3||1e-4;
  if(v.pcFase==='tira'){v.gesto='tira';const k=cl(t/.9,0,1),e=k*k*(3-2*k);SGAB.position.set(lerp(tx,px,e),0,lerp(tz,pz,e));g.position.x=bx;g.position.z=bz;if(t>1.15){v.pcFase='sale';v.pcT=T}}
  else if(v.pcFase==='sale'){v.gesto='pensa';const k=cl(t/.5,0,1);g.position.x=lerp(bx,px,k);g.position.z=lerp(bz,pz,k);v.su=SGAB_H*k+Math.sin(k*Math.PI)*.28;if(k>=1){v.pcFase='su';v.su=SGAB_H}}
  else if(v.pcFase==='su'){v.gesto='scrive';g.position.x=px;g.position.z=pz;v.su=SGAB_H;SGAB.position.set(px,0,pz);SGAB.rotation.y=f;if(!vuole){v.pcFase='scende';v.pcT=T}}
