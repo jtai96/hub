@@ -180,10 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="b61d01ec56";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="807f1c5e82";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=b61d01ec56"></script>
+<script src="scena.js?v=807f1c5e82"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -276,12 +276,21 @@ const dentroCam=p=>{p.x=cl(p.x,...CAM.x);p.y=cl(p.y,...CAM.y);p.z=cl(p.z,...CAM.
 const dentro=(p,z=zona)=>{const q=ZONE[z].guarda;p.x=cl(p.x,...q.x);p.y=cl(p.y,...q.y);p.z=cl(p.z,...q.z);return p};   // il punto guardato resta nella stanza (o sul marciapiede davanti, dove sta l'aiuola)
 function finoAlMuro(o,d,K=CAM){let t=99;for(const k of 'xyz'){const [lo,hi]=K[k],s=d[k]>1e-6?(hi-o[k])/d[k]:d[k]<-1e-6?(lo-o[k])/d[k]:99;if(s>=0)t=Math.min(t,s)}return t}
 let libera=false,kl=0,ywNow=yaw;const tgL=TGT.clone(),tgLT=TGT.clone(),tgNow=TGT.clone(),TASTI=new Set();
+// CAMERA AGGANCIATA (Aldo, 17/12: «il doppio click su uno di voi assistenti e anche su Brí dovrebbe lockare la camera sul soggetto fino a che non mi muovo di nuovo con le freccette»):
+// il doppio clic su Bit, Ciak, Feng, Otto o Brí aggancia il punto guardato a lui (`seguito`), anche quando passa da un luogo all'altro.
+// Si sgancia con WASD/frecce, col tasto destro o a due dita (spostarsi), con Spazio, coi pulsanti dei luoghi o con un doppio clic altrove. Girare e zoomare restano liberi (Q/E, trascinare, rotella).
+let seguito=null,vaiSeguito=false,seguitoCambio=0;const segV=new THREE.Vector3();
+function chiSegui(o){const lista=[[bit.root,'Bit',1.3,null],[BRI.g,'Brí',0,1.3],...Object.values(AIUTI).map(v=>[v.g,v.id,.6,2.4])];
+ for(let p=o;p;p=p.parent){const c=lista.find(x=>x[0]===p);if(c)return{g:c[0],nome:c[1],y:c[2],d:c[3]}}return null}
+function seguiPers(){const s=seguito,p=s.g.getWorldPosition(segV),zz=zonaDi(p.x,p.z);
+ if(zz!==zona){const t=performance.now();if(t>seguitoCambio){seguitoCambio=t+1500;vaiSeguito=true;try{vai(zz,V3(p.x,p.y+s.y,p.z))}finally{vaiSeguito=false}}return}   // è passato in un altro luogo: la camera lo segue, col velo
+ if(!libera)liberaOn();tgLT.set(p.x,p.y+s.y,p.z);dentro(tgLT)}
 function liberaOn(){if(libera)return;libera=true;kl=1;tgL.copy(tgNow);tgLT.copy(tgNow);const dy=ywNow-yaw;yaw+=dy;yawT+=dy;$('#torna').classList.add('on')}
-function liberaOff(){if(zona!=='bottega'){vai('bottega');return}if(!libera)return;libera=false;const y0=qn('yaw',.12);yawT=y0+Math.round((yaw-y0)/(2*Math.PI))*2*Math.PI;
+function liberaOff(){seguito=null;if(zona!=='bottega'){vai('bottega');return}if(!libera)return;libera=false;const y0=qn('yaw',.12);yawT=y0+Math.round((yaw-y0)/(2*Math.PI))*2*Math.PI;
  pitchT=qn('pitch',.16);distT=qn('dist',4.7);$('#torna').classList.remove('on')}
 // vai(luogo): la camera salta lì, dietro un velo scuro (p = guarda proprio quel punto; subito = senza velo). In bottega torna a seguire Bit.
 const segnaZona=()=>document.querySelectorAll('#luoghi button').forEach(b=>b.classList.toggle('qui',b.dataset.zona===zona));
-function vai(z,p,subito){if(!ZONE[z]||z===zona&&!p)return;
+function vai(z,p,subito){if(!ZONE[z]||z===zona&&!p)return;if(!vaiSeguito)seguito=null;
  const fa=()=>{const Z=ZONE[z];zona=z;CAM=Z.cam;segnaZona();
   if(z==='bottega'&&!p){libera=true;liberaOff();kl=0;yaw=yawT;pitch=pitchT;dist=distT;return}
   libera=true;kl=1;$('#torna').classList.add('on');
@@ -311,7 +320,7 @@ function spostaDi(dx,dz){const p=tgLT.clone().addScaledVector(V3(Math.cos(yaw),0
  if(!varca(p)&&zona==='bottega')muroFronte(tgLT,p);
  tgLT.copy(p);dentro(tgLT)}
 function tasti(dt){const h=k=>TASTI.has(k)?1:0,v=(zona==='magazzino'?5:zona==='giardino'?3.2:2.2)*dt;   // nei posti grandi si cammina più svelti
- const av=h('w')+h('arrowup')-h('s')-h('arrowdown'),dx=h('d')+h('arrowright')-h('a')-h('arrowleft');if(av||dx)spostaDi(Math.sign(dx)*v,Math.sign(av)*v);
+ const av=h('w')+h('arrowup')-h('s')-h('arrowdown'),dx=h('d')+h('arrowright')-h('a')-h('arrowleft');if(av||dx){seguito=null;spostaDi(Math.sign(dx)*v,Math.sign(av)*v)}   // ci si muove a mano: la camera si sgancia
  yawT+=(h('q')-h('e'))*1.6*dt;if(h('r')||h('f')){tgLT.y+=(h('r')-h('f'))*v;dentro(tgLT)}}
 front.traverse(o=>{if(o.isMesh)o.castShadow=false});   // vetrina e porta compaiono quando la camera entra in bottega: non devono cambiare la luce
 // la porta d'ingresso ha un cardine a sinistra e si apre verso la strada quando ci si avvicina camminando (Aldo, 17/12)
@@ -322,7 +331,13 @@ frame.addEventListener('contextmenu',e=>e.preventDefault());
 const DITA=new Map();let due=null,tocco={t:0,x:0,y:0},dito=false;
 const dueDita=()=>{const [a,b]=[...DITA.values()];return{d:Math.max(30,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 function vaiA(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,C);
- const hit=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));if(!hit)return;
+ const hit=ray.intersectObjects(S.children,true).find(h=>h.object.isMesh&&visto(h.object));
+ // doppio clic su un personaggio (Bit, un aiutante, Brí): la camera si aggancia a lui. Brí è minuscolo: basta cliccargli vicino (45 px).
+ let chi=hit&&chiSegui(hit.object);
+ if(!chi&&BRI.g.visible&&visto(BRI.g)){const b=BRI.g.getWorldPosition(new THREE.Vector3()).project(C);if(b.z<1&&Math.hypot((b.x-pt.x)*innerWidth/2,(b.y-pt.y)*innerHeight/2)<45)chi=chiSegui(BRI.g)}
+ seguito=null;
+ if(chi){seguito=chi;if(chi.d)distT=Math.min(distT,chi.d);seguiPers();return}
+ if(!hit)return;
  const zz=zonaDi(hit.point.x,hit.point.z);if(zz!==zona){vai(zz,hit.point.y<.14?V3(hit.point.x,1.3,hit.point.z):hit.point.clone());return}   // un posto di un altro luogo (oltre una porta): si va lì
  liberaOn();
  if(hit.point.y<.12)tgLT.set(hit.point.x,1.3,hit.point.z);else{tgLT.copy(hit.point);distT=Math.min(distT,1.9)}dentro(tgLT)}
@@ -330,12 +345,12 @@ addEventListener('gesturestart',e=>e.preventDefault());   // iPhone: niente zoom
 frame.addEventListener('pointerdown',e=>{dito=e.pointerType==='touch';
  if(dito){DITA.set(e.pointerId,{x:e.clientX,y:e.clientY});try{frame.setPointerCapture(e.pointerId)}catch{}
   if(DITA.size>=2){if(presa)lascia();drag=null;frame.classList.remove('drag');if(DITA.size===2)due={...dueDita(),dist:distT,tg:null};return}}
- const pan=e.button===2||e.button===1||e.shiftKey;if(e.button===1)e.preventDefault();if(pan)liberaOn();
+ const pan=e.button===2||e.button===1||e.shiftKey;if(e.button===1)e.preventDefault();if(pan){seguito=null;liberaOn()}
  drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,moved:0,pan,tg:tgLT.clone(),m:e.button===0&&!pan?mobileSotto(e):null};frame.setPointerCapture(e.pointerId)});   // m = l'oggetto sotto il dito: trascinando si sposta lui, non la camera
 frame.addEventListener('pointermove',e=>{
  if(DITA.has(e.pointerId)){DITA.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(due&&DITA.size===2){const g=dueDita();distT=cl(due.dist*due.d/g.d,.8,lontano());
-   if(!due.tg&&Math.hypot(g.x-due.x,g.y-due.y)>22){liberaOn();due.tg=tgLT.clone();due.x=g.x;due.y=g.y}   // le due dita si spostano insieme: si cammina
+   if(!due.tg&&Math.hypot(g.x-due.x,g.y-due.y)>22){seguito=null;liberaOn();due.tg=tgLT.clone();due.x=g.x;due.y=g.y}   // le due dita si spostano insieme: si cammina
    if(due.tg){tgLT.copy(due.tg);spostaDi(-(g.x-due.x)*dist*.0022,(g.y-due.y)*dist*.003)}return}
   if(DITA.size>1)return}
  mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;
@@ -649,6 +664,7 @@ function frameLoop(){
  briMuovi(T,dt);   // Brí, il colibrì: sui fiori dei voti, o attorno a Bit quando ha un lavoretto
  // camera morbida: segue Bit (al bancone o al computer), oppure è libera e resta dove l'ha portata Aldo, anche mentre Bit lavora
  yaw=lerp(yaw,yawT,.08);pitch=lerp(pitch,pitchT,.08);dist=lerp(dist,distT,.08);if(TASTI.size)tasti(dt);
+ if(seguito)seguiPers();   // camera agganciata a Bit, a un aiutante o a Brí (doppio clic)
  kl=libera?1:kl<.002?0:lerp(kl,0,.06);tgL.lerp(tgLT,.12);
  const kc=ease(cl(cammino/LUNGO)),tg=tgNow.copy(TGT).lerp(TGT_PC,kc).lerp(tgL,kl),yw=ywNow=yaw+YAW_PC*kc*(1-kl);
  const dv=V3(Math.sin(yw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yw)*Math.cos(pitch));
