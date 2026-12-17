@@ -180,10 +180,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="0ed4328914";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="717c21059d";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=0ed4328914"></script>
+<script src="scena.js?v=717c21059d"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -237,6 +237,9 @@ const GIARD=BOTTEGA.giardino(),STUDIO=BOTTEGA.studio(),MAGAZ=BOTTEGA.magazzino(S
 // stanze e giardino compresi (BOTTEGA.natale in video/bottega-oggetti.js). Si accende da solo dal 17/12 al 6/1 (ora di Roma), poi non c'è più.
 // ?natale=1 lo forza, ?natale=0 lo spegne, ?senzaneve spegne solo la neve (che sul telefono e sul sito leggero per telefono non c'è mai: costa troppo).
 const NATALE_=QS.get('natale')==='0'?null:BOTTEGA.natale({forza:QS.get('natale')==='1',GIARD,STUDIO,MAGAZ,bacheca:BAC,lavagna:LAV,cam:C,neve:!ECO&&!QS.has('senzaneve')});
+// LE TEXTURE 8-BIT (Aldo, 17/12: «inizio a stufarmi del piattume attuale»): pavimento, muri, bancone, porte e facciata, a stanza finita
+// (BOTTEGA.vesti in video/bottega-oggetti.js, le piastrelle in video/texture). ?piatta = la bottega di prima, per confrontare.
+if(!QS.has('piatta'))try{BOTTEGA.vesti()}catch(e){console.warn('texture',e)}
 // gambe con l'anca, per camminare (nei video stanno ferme): gambe e scarpe passano dentro due perni all'altezza dei fianchi
 const ANCHE=[-.15,.15].map(x=>grp(bit.root,x,1.16,0));
 bit.root.children.filter(m=>m.isMesh&&Math.abs(Math.abs(m.position.x)-.15)<.001&&[.64,.06].some(y=>Math.abs(m.position.y-y)<.001))

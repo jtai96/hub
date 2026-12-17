@@ -1,6 +1,6 @@
 // GENERATO da `node video/render.mjs --app`: non modificare a mano, alla prossima rigenerazione si perde.
 // 0) i numeri della lavagna (bot/numeri.json), i posti degli oggetti (bot/posti.json), le votazioni (bot/votazioni.json) e i modelli 3D (video/modelli)  1) video/bottega-oggetti.js (community, sgabuzzino, computer, lavagna, bacheca: gli stessi dei video)  2) la stanza presa da video/giorno2.html
-self.BOTTEGA_NUMERI={"aggiornato":"2026-12-17T16:14:02.882Z","righe":[{"p":"ig","viste":1833,"follower":8,"quando":"2026-12-17T16:14:02.882Z"},{"p":"yt","viste":4115,"follower":24,"quando":"2026-12-17T16:14:02.882Z"},{"p":"tt","viste":3793,"follower":33,"quando":"2026-12-17T16:05:02.854Z"}]};
+self.BOTTEGA_NUMERI={"aggiornato":"2026-12-17T17:04:26.745Z","righe":[{"p":"ig","viste":1848,"follower":8,"quando":"2026-12-17T17:04:02.927Z"},{"p":"yt","viste":4480,"follower":26,"quando":"2026-12-17T17:04:02.927Z"},{"p":"tt","viste":3794,"follower":33,"quando":"2026-12-17T17:04:26.745Z"}]};
 self.BOTTEGA_POSTI={"aggiornato":"2026-12-17T16:17:59.392Z","posti":{"v:2026-12-13|tt|G.E_4️⃣":[-1.9825,0.3,3.0296,0],"v:2026-12-13|tt|Yūky":[-1.7725,0.3,2.6996,0],"v:2026-12-13|ig|@mecha_zoo":[-1.5625,0.3,3.0296,0],"v:2026-12-13|ig|@martino_verrastro":[-1.1945,0.3,2.6846,0],"v:2026-12-13|tt|GV":[-1.0225,0.3,3.0296,0],"v:2026-12-13|tt|AURA|kpsamu":[-0.8125,0.3,2.6996,0],"v:2026-12-13|tt|bro":[-0.5457,0.3,3.073,0],"v:2026-12-13|yt|Martina":[-0.2725,0.3,2.6996,0],"v:2026-12-13|tt|★Frapy★":[-0.1279,0.3,3.085,0],"v:2026-12-13|yt|@alexvitanescu":[0.1475,0.3,2.6996,0],"v:2026-12-13|yt|Daniel":[0.307,0.3,3.0543,0],"v:2026-12-13|yt|Federico":[0.5675,0.3,2.6996,0],"v:2026-12-13|tt|darkheadshoot":[0.7775,0.3,3.0296,0],"v:2026-12-13|ig|@caschilisamuele":[0.9875,0.3,2.6996,0],"v:2026-12-13|tt|Francescopillitteri":[1.1975,0.3,3.0296,0],"v:2026-12-13|yt|@jamilazakari1287":[1.3478,0.3,2.7103,0],"v:2026-12-13|yt|@OsservatoreSilenzioso":[1.6175,0.3,3.0296,0],"v:2026-12-13|ig|@passantinogiulio":[1.7955,0.3,2.7096,0],"v:2026-12-13|yt|@TommasoTaccola":[1.6652,0.3,3.0722,0],"aiuola:2026-12-13":[-0.0775,0.1,2.8769,0],"video:vasetto":[0.5373,0.3,3.0337,0],"video":[-3.0102,1.455,-1.0978,-4.7124],"u:M4MMT|statuetta di un gatto":[1.6599,1.18,0.835,0],"u:bro|bicchiere vuoto":[0.231,1.69,-2.6516,0],"u:cicco_lomi|busto di Marx":[0.1182,2.49,-2.5739,0],"u:Hugo|ologramma":[-0.753,1.69,-2.4328,0],"u:C.|ologramma":[-0.261,1.69,-2.738,0],"u:@martino_verrastro|stella arancione cromata":[0.753,2.49,-2.726,0],"u:Martina|volpe artica giocattolo":[-0.2877,1.18,0.8217,0],"u:Daniel|pila di manga":[-1.3585,1.69,-2.55,0],"u:Federico|piatto di pasta":[-1.8505,1.69,-2.5112,0],"u:Jack🤍❤️|sciarpa biancorossa":[-0.6887,2.49,-2.7066,0],"u:@alexvitanescu|pesce":[1.1341,1.18,0.8032,0],"g:2026-12-13|yt|@TommasoTaccola":[-5.4391,0.22,-1.8322,0],"g:2026-12-15|tt|Shadow":[-11.793,0.22,-2.1673,0],"scatola0":[-2.2686,3.29,-2.4692,0],"scatola1":[-2.8301,3.55,-2.325,0],"scatola2":[-2.9051,3.29,-2.4,0],"mance":[1.5207,1.18,0.2515,0],"diario":[0.0002,1.18,0.2027,2.618],"sfera":[0.629,1.18,0.3993,0],"registratore":[-1.256,1.18,0.5381,-0.2618],"tarocchi":[0.3647,1.18,0.7621,0],"candela":[2.4092,1.225,-2.5822,0],"vasetto":[-6.7102,0.22,-1.8432,0],"monitor":[-3.1314,1.455,-1.8733,-7.854],"tastiera":[-2.6259,1.455,-1.7314,-7.854],"case":[-0.8954,0,-0.2517,1.5708],"fogli":[-2.9929,0.32,-2.02,-7.854],"mouse":[-2.798,1.455,-1.283,-7.854],"tazza":[-3.1222,1.455,-1.2593,-7.854],"tavolo":[-2.928,0,-1.663,-7.854]}};
 self.BOTTEGA_VOTI={"aggiornato":"2026-12-17T17:20:00+01:00","attuali":[{"domanda":"A cosa servono i tarocchi?","aperta":"2026-12-16","chiude":"2026-12-17T21:00","opzioni":[{"l":"A","testo":"una carta al giorno, nei video","voti":1},{"l":"B","testo":"una pagina internet per pescarli","voti":1},{"l":"C","testo":"ditemelo voi","voti":0}],"votanti":[{"chi":"@passantinogiulio","plat":"ig","voto":"A","quando":"2026-12-17T05:38"},{"chi":"Jack🤍❤️","plat":"tt","voto":"B","quando":"2026-12-17T16:55"}]}],"registro":[{"domanda":"Cosa vende la bottega?","aperta":"2026-12-13","chiude":"2026-12-15T21:00","chiusa":"2026-12-15","vince":"C","opzioni":[{"l":"A","testo":"piccole app","voti":3},{"l":"B","testo":"il ritratto a cubetti","voti":4},{"l":"C","testo":"oggetti in 3D","voti":12}],"votanti":[{"chi":"@martino_verrastro","plat":"ig","voto":"B","quando":"2026-12-13T13:47"},{"chi":"@passantinogiulio","plat":"ig","voto":"C","quando":"2026-12-15T14:07"},{"chi":"GV","plat":"tt","voto":"B","quando":"2026-12-14T14:57"},{"chi":"★Frapy★","plat":"tt","voto":"C","quando":"2026-12-14T14:35"},{"chi":"G.E_4️⃣","plat":"tt","voto":"A","quando":"2026-12-14T15:11"},{"chi":"Martina","plat":"yt","voto":"C","quando":"2026-12-14T14:28"},{"chi":"@alexvitanescu","plat":"yt","voto":"C","quando":"2026-12-14T14:48"},{"chi":"Daniel","plat":"yt","voto":"C","quando":"2026-12-14T15:34"},{"chi":"Federico","plat":"yt","voto":"C","quando":"2026-12-14T15:41"},{"chi":"darkheadshoot","plat":"tt","voto":"C","quando":"2026-12-14T20:09"},{"chi":"Yūky","plat":"tt","voto":"A","quando":"2026-12-14T21:07"},{"chi":"AURA|kpsamu","plat":"tt","voto":"B","quando":"2026-12-14T22:59"},{"chi":"@caschilisamuele","plat":"ig","voto":"C","quando":"2026-12-15T05:40"},{"chi":"bro","plat":"tt","voto":"B","quando":"2026-12-15T09:57"},{"chi":"@mecha_zoo","plat":"ig","voto":"A","quando":"2026-12-15T10:24"},{"chi":"Francescopillitteri","plat":"tt","voto":"C","quando":"2026-12-15T12:12"},{"chi":"@jamilazakari1287","plat":"yt","voto":"C","quando":"2026-12-15T12:51"},{"chi":"@OsservatoreSilenzioso","plat":"yt","voto":"C","quando":"2026-12-15T13:35"},{"chi":"@TommasoTaccola","plat":"yt","voto":"C","quando":"2026-12-15T20:28"}]},{"domanda":"Gli oggetti in 3D: come li volete?","aperta":"2026-12-15","chiude":"2026-12-16T21:00","chiusa":"2026-12-16","vince":"B","opzioni":[{"l":"A","testo":"progettazione di modelli personalizzati tramite una chat","voti":4},{"l":"B","testo":"stampati, da tenere in mano","voti":6},{"l":"C","testo":"da scaricare, per giochi e stampanti","voti":2}],"votanti":[{"chi":"@MOSTER-b1k","plat":"yt","voto":"B","quando":"2026-12-16T07:47"},{"chi":"Daniel","plat":"yt","voto":"B","quando":"2026-12-16T08:39"},{"chi":"@alexvitanescu","plat":"yt","voto":"C","quando":"2026-12-16T12:28"},{"chi":"It","plat":"tt","voto":"A","quando":"2026-12-16T13:29"},{"chi":"nu-7 luca","plat":"tt","voto":"A","quando":"2026-12-16T13:35"},{"chi":"Hugo","plat":"tt","voto":"A","quando":"2026-12-16T14:11"},{"chi":"Martina","plat":"yt","voto":"B","quando":"2026-12-16T13:27"},{"chi":"@OsservatoreSilenzioso","plat":"yt","voto":"B","quando":"2026-12-16T13:49"},{"chi":"@PRODA016","plat":"yt","voto":"B","quando":"2026-12-16T14:32"},{"chi":"@RiccardoGarofalo-m4n","plat":"yt","voto":"A","quando":"2026-12-16T15:35"},{"chi":"Shadow","plat":"tt","voto":"C","quando":"2026-12-16T18:12"},{"chi":"@SamueleCianfrocca","plat":"yt","voto":"B","quando":"2026-12-16T19:35"}]}]};
 self.BOTTEGA_VENDITE={"venduti":[]};
@@ -116,6 +116,51 @@ const BOTTEGA=(()=>{
    GEO[nome]={geo,mat:new THREE.MeshStandardMaterial({map,color:new THREE.Color(c[0],c[1],c[2]),roughness:.55,metalness:0})}}
   const m=new THREE.Mesh(GEO[nome].geo,GEO[nome].mat);m.scale.setScalar(alto);m.castShadow=m.receiveShadow=true;return m}
  const pronto=()=>Promise.all(attese);
+ // ---------- le texture 8-bit (Aldo, 17/12: «avete autorizzazione a usare higgsfield per delle texture 8-bit, inizio a stufarmi del piattume attuale») ----------
+ // self.BOTTEGA_TEXTURE = {nome: immagine} da video/texture/*.png: piastrelle 128×128 che si ripetono (nei video le mette render.mjs, nell'app scena-app.mjs).
+ // vesti() riveste la bottega, una volta sola e a stanza finita (nell'app dopo giardino, studio e magazzino, che rifanno le pareti;
+ // negli episodi solo da quando un episodio lo racconta). Sceglie i pezzi dal colore della stanza (VESTE) e dalla grandezza (almeno
+ // 50 cm per due lati: stipiti, cornici e filetti restano lisci), solo dentro la bottega e sulla facciata (BOT).
+ // Le piastrelle si misurano in metri (TESSERA), dalla posizione nella stanza: la texture continua da un pezzo all'altro e non si stira.
+ // Le pareti hanno la carta da parati dalla parte della bottega (DENTRO_B) e i mattoni dalla parte di fuori (strada, giardino, piano di sopra).
+ // Le righe delle assi disegnate sul pavimento si spengono: le assi adesso sono nella texture. Ridà quanti pezzi ha rivestito.
+ const TESSERA={pavimento:1.6,legno:.8,parete:1.2};
+ const VESTE={c89a6a:'pavimento',f1e8d8:'parete',e9e1d2:'parete',e9d8c0:'parete','3a3558':'parete','8c5a3c':'legno','6e4429':'legno','7b4a2e':'legno'};
+ const BOT={x0:-3.6,x1:3.6,z0:-3.25,z1:2.45,y1:7.2},DENTRO_B={x0:-3.3,x1:3.3,z0:-2.9,z1:2.05,y0:0,y1:4.3};
+ const TEX={},MAT_T={},_p=new THREE.Vector3(),_n=new THREE.Vector3(),_nm=new THREE.Matrix3();let vestita=false;
+ function texture(nome){if(nome in TEX)return TEX[nome];const src=(self.BOTTEGA_TEXTURE||{})[nome];if(!src)return TEX[nome]=null;
+  const img=new Image(),t=new THREE.Texture(img);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.anisotropy=4;   // pixel netti da vicino
+  attese.push(new Promise(ok=>{img.onload=()=>{t.needsUpdate=true;ok()};img.onerror=()=>ok();img.src=src}));return TEX[nome]=t}
+ function matTex(nome){if(MAT_T[nome])return MAT_T[nome];const t=texture(nome);if(!t)return null;
+  return MAT_T[nome]=new THREE.MeshStandardMaterial({map:t,roughness:nome==='legno'?.7:.88})}
+ // coordinate della piastrella in metri: facce orizzontali (z, x) = assi del pavimento verso la vetrina e del bancone per il lungo;
+ // facce che guardano in x (z, y), in z (x, y). Su una copia della forma: le forme uguali sono condivise con altri pezzi.
+ function uvMetri(m,tessera){const g=m.geometry.clone(),P=g.attributes.position,N=g.attributes.normal,k=1/tessera,U=new THREE.BufferAttribute(new Float32Array(P.count*2),2);
+  _nm.getNormalMatrix(m.matrixWorld);
+  for(let i=0;i<P.count;i++){_p.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);_n.fromBufferAttribute(N,i).applyMatrix3(_nm);
+   const ax=Math.abs(_n.x),ay=Math.abs(_n.y),az=Math.abs(_n.z);
+   if(ay>=ax&&ay>=az)U.setXY(i,_p.z*k,_p.x*k);else if(ax>=az)U.setXY(i,(_n.x>0?-_p.z:_p.z)*k,_p.y*k);else U.setXY(i,(_n.z>0?_p.x:-_p.x)*k,_p.y*k)}
+  g.setAttribute('uv',U);m.geometry=g}
+ // una parete: le sei facce (nell'ordine delle scatole di three: +x −x +y −y +z −z) prendono carta da parati se guardano dentro la bottega, mattoni se guardano fuori
+ function facceParete(m,b){const g=m.geometry;if(!g.groups||g.groups.length!==6)return matTex('muro');
+  const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),D=DENTRO_B;_nm.getNormalMatrix(m.matrixWorld);
+  return [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(v=>{_n.set(v[0],v[1],v[2]).applyMatrix3(_nm).normalize();
+   _p.copy(c).addScaledVector(_n,Math.abs(_n.x)*s.x/2+Math.abs(_n.y)*s.y/2+Math.abs(_n.z)*s.z/2+.05);
+   const dentro=_p.x>D.x0&&_p.x<D.x1&&_p.z>D.z0&&_p.z<D.z1&&_p.y>D.y0&&_p.y<D.y1;
+   return (dentro?matTex('muro'):matTex('mattoni'))||matTex('muro')||m.material})}
+ function vesti(){if(vestita||!self.BOTTEGA_TEXTURE||!Object.keys(self.BOTTEGA_TEXTURE).length)return 0;vestita=true;
+  S.updateMatrixWorld(true);const pezzi=[],righe=[],b=new THREE.Box3(),c=new THREE.Vector3(),s=new THREE.Vector3();
+  S.traverse(o=>{const m=o.material;
+   if(!o.isMesh||!o.visible||!m||Array.isArray(m)||m.map||m.transparent||!m.color||(m.emissive&&m.emissive.getHex())||!o.geometry.attributes.normal)return;
+   const hex=m.color.getHexString(),cosa=VESTE[hex];if(!cosa&&hex!=='b5875a')return;
+   b.setFromObject(o);b.getCenter(c);b.getSize(s);if(c.x<BOT.x0||c.x>BOT.x1||c.z<BOT.z0||c.z>BOT.z1||c.y>BOT.y1)return;
+   if(!cosa){if(b.max.y<.06)righe.push(o);return}                 // le righe delle assi sul pavimento
+   if([s.x,s.y,s.z].filter(v=>v>=.5).length<2)return;           // stipiti, cornici, filetti: restano lisci
+   pezzi.push([o,cosa,b.clone()])});
+  let n=0;
+  for(const [o,cosa,bb] of pezzi)try{const mt=cosa==='parete'?facceParete(o,bb):matTex(cosa);if(!mt)continue;
+   uvMetri(o,TESSERA[cosa]);o.material=mt;n++;if(cosa==='pavimento')righe.forEach(r=>r.visible=false)}catch(e){console.warn('vesti',e)}
+  return n}
  // il fiore di Brí (vedi FORME.fioreBri): misure e forme, fatte una volta sola alla prima richiesta
  const FIORE_BRI={k:.0105,testa:36*.0105,petali:['#F4B6C2','#E8CFF2','#C4DDF2','#F8D9C4','#FFF0F3','#CFE8D5'],
   get geo(){if(!this._g){const K=this.k,C=THREE.CylinderGeometry,S0=THREE.SphereGeometry;
@@ -1239,7 +1284,7 @@ const BOTTEGA=(()=>{
     else{e.tag.rotation.set(-.2,0,0);e.tag.position.set(0,.058,hz+.018)}}}                                            // in piedi davanti all'oggetto
   S.updateMatrixWorld(true);return self.BOTTEGA_MESSI=n}
 
- return {UTENTI,utenti,ridisegna,anima,fatti,piantine,aiuola,aiuole,AIUOLA,computer,sgabuzzino,lavagna,bacheca,schermo,elenco,metti,modello,pronto,giardino,studio,magazzino,vivi,natale,cappello:cappelloNatale,NATALE,nataleAttivo}})();
+ return {UTENTI,utenti,ridisegna,anima,fatti,piantine,aiuola,aiuole,AIUOLA,computer,sgabuzzino,lavagna,bacheca,schermo,elenco,metti,modello,pronto,vesti,giardino,studio,magazzino,vivi,natale,cappello:cappelloNatale,NATALE,nataleAttivo}})();
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
 const back=x=>{const c=1.7;return x<=0?0:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 // ---------- three ----------
