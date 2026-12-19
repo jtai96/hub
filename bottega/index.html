@@ -33,6 +33,24 @@ html,body{height:100%;margin:0;background:#0E0B1C;color:#fff;font-family:var(--b
 #luoghi button:hover{background:rgba(255,255,255,.12)}
 #luoghi button.qui{background:var(--sun);color:var(--ink)}
 @media(max-width:640px){#luoghi button span{display:none}#luoghi button{padding:7px 10px;font-size:17px}}
+/* il TOUR (Bit, 17/12): per chi arriva dal video. Sta ben sopra la barra in basso del browser di Instagram (bottom ≥ ~100 px, più la zona sicura del telefono) */
+#tour{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:94vw;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6}
+#tour>div{background:rgba(27,23,48,.9);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px}
+#tour button{font:900 14px var(--body);border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--sun);color:var(--ink)}
+#tour button:disabled{opacity:.3;cursor:default}
+#tourBase{display:flex;gap:6px}
+#tourBarra{display:none;flex-direction:column;gap:6px;width:min(360px,92vw);box-sizing:border-box}
+#tour.in #tourBase{display:none}#tour.in #tourBarra{display:flex}
+.tourFila{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tourFila button{min-width:48px}#tourChiudi{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#tourConta{font:900 14px var(--body);color:var(--sun);text-align:center;flex:1}
+#tourRiga{font:700 13px var(--body);color:#fff;text-align:center;line-height:1.35;padding:0 6px 4px}
+#tour.trova #tourIndietro,#tour.trova #tourAvanti{display:none}
+#tourElenco{display:none;width:min(340px,92vw);max-height:min(44vh,340px);overflow-y:auto;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+#tourElenco.on{display:block}
+#tourElenco h3{margin:2px 6px 6px;font:900 12px var(--body);letter-spacing:.06em;color:rgba(255,255,255,.65)}
+#tourElenco button{display:block;width:100%;text-align:left;margin:0 0 4px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
+#tourElenco button:hover{background:var(--sun);color:var(--ink)}
 #velo{position:fixed;inset:0;background:#0E0B1C;opacity:0;pointer-events:none;transition:opacity .17s}
 #velo.on{opacity:1}
 #posto{position:fixed;bottom:64px;left:16px;display:none;background:rgba(27,23,48,.85);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3)}
@@ -148,6 +166,11 @@ body.pulita>*:not(#frame){display:none!important}
 <nav id="luoghi" class="pill"><button data-zona="bottega" class="qui" title="La bottega: qui sta Bit">🏠 <span>Bottega</span></button><button data-zona="giardino" title="Il giardino dei voti: un'aiuola per ogni votazione. Qui sta Feng">🌱 <span>Giardino</span></button><button data-zona="studio" title="Lo studio di Ciak: il cinema e il set">🎬 <span>Studio</span></button><button data-zona="magazzino" title="Il magazzino, oltre la porta di Aldo. Qui sta Otto">📦 <span>Magazzino</span></button></nav>
 <div id="hint" class="pill">Clicca la <b>sfera</b> per parlare con Bit · <b>trascina un oggetto</b> per spostarlo (rotella: lo giri) · <b>trascina il vuoto</b> per girare · <b>tasto destro</b> o <b>WASD</b> per muoverti · <b>doppio clic</b> per guardare da vicino</div>
 <button id="torna" class="btn" onclick="liberaOff()">🎥 Torna da Bit<small>Spazio</small></button>
+<div id="tour">
+ <div id="tourElenco"><h3>TOCCA IL TUO NOME</h3></div>
+ <div id="tourBase"><button id="tourVai">🧭 TOUR</button><button id="tourCerca">🔎 TROVA IL TUO OGGETTO</button></div>
+ <div id="tourBarra"><div class="tourFila"><button id="tourIndietro" aria-label="Indietro">‹</button><span id="tourConta"></span><button id="tourAvanti" aria-label="Avanti">›</button><button id="tourChiudi" aria-label="Chiudi">✕</button></div><div id="tourRiga"></div></div>
+</div>
 <button id="posto" class="btn" onclick="tuttoAPosto()" title="Rimette ogni oggetto dov'era all'inizio. Ctrl+Z annulla solo l'ultima mossa.">↩ Rimetti tutto a posto<small>Ctrl+Z: ultima mossa</small></button>
 <div id="tip"></div>
 <div id="fumetti"></div>
@@ -180,10 +203,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="95c28e11ee";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="0fe50989cf";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=95c28e11ee"></script>
+<script src="scena.js?v=0fe50989cf"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -629,6 +652,56 @@ function preparaMobili(){
  // il giardino: la parete di sinistra rifatta intorno alla porta a vetri, il prato e i vialetti, la terra di ogni aiuola (lì stanno le piantine)
  GIARD.muro.forEach(sol);GIARD.solidi.forEach(o=>{const s=sol(o);if(s)TERRENI.push(s)});GIARD.aiuole.forEach(a=>SOLIDI.push({...a.terra,piano:true}))}
 try{preparaMobili();caricaPosti()}catch(e){console.warn('oggetti che si spostano',e)}
+// ---------- IL TOUR (Bit, 17/12 · il funnel di Aldo: video → sito → trova il TUO oggetto) ----------
+// Per chi arriva dal video, sul telefono: «TOUR» = quattro tappe (la facciata, gli scaffali della community, il giardino dei voti, il magazzino di Otto)
+// e «TROVA IL TUO OGGETTO» = l'elenco dei nomi come sui cartellini; si tocca il proprio e la camera va dritta all'oggetto. Muove solo la camera.
+// Dove sta un oggetto lo dice la bottega: sullo scaffale (BOTTEGA.fatti), in magazzino dopo i 5 giorni (MAGAZ.voxel), o sul piedistallo se è un modello 3D.
+// Foto di prova: ?prova=riposo&posti&pulita&tour=2 (tappa 1-4) · &trova=jack (il primo nome che contiene quel testo).
+try{(()=>{
+ const T=$('#tour');if(!T)return;
+ const elenco=$('#tourElenco'),conta=$('#tourConta'),riga=$('#tourRiga'),PI2=2*Math.PI,SUBITO=!!PROVA||QS.has('tour')||QS.has('trova'),RIP=[.85,1.65,2.45,3.25];
+ const largo=(W,max)=>Math.min(max,W/(2*Math.tan(C.fov*Math.PI/360)*C.aspect));   // quanto stare lontani per far stare W metri in larghezza (sul telefono in piedi ne stanno meno)
+ function inquadra(z,p,yw,pt,d){
+  const fa=()=>{vai(z,p,true);yaw=yawT=yw+Math.round((yaw-yw)/PI2)*PI2;pitch=pitchT=pt;dist=distT=d;seguito=null};
+  if(SUBITO){fa();return}
+  const velo=$('#velo');velo.classList.add('on');setTimeout(()=>{fa();setTimeout(()=>velo.classList.remove('on'),70)},190)}
+ const gv=ZONE.giardino.vista;
+ const TAPPE=[
+  ['La bottega vista dalla strada: dentro c\'è Bit, al bancone.',()=>liberaOff()],
+  ['Gli scaffali della community: ogni oggetto porta il nome di chi l\'ha chiesto.',()=>inquadra('bottega',V3(-1.1,2.3,-2.6),0,.08,largo(3.9,4.4))],
+  ['Il giardino dei voti: un\'aiuola per ogni votazione, una piantina per ogni voto.',()=>inquadra('giardino',V3(gv[0],gv[1],gv[2]),gv[3],gv[4],gv[5])],
+  ['Il magazzino di Otto: dopo 5 giorni gli oggetti passano qui, nella sezione VOXEL · 8 BIT.',()=>inquadra('magazzino',V3(8.8,1.9,1.68),Math.PI,.06,largo(4.9,6.2))]];
+ let n=0;
+ const pos=g=>{g.updateWorldMatrix(true,false);return g.getWorldPosition(V3(0,0,0))};
+ function chiudiElenco(){elenco.classList.remove('on')}
+ function tappa(i){n=Math.max(0,Math.min(TAPPE.length-1,i));chiudiElenco();T.className='in';
+  conta.textContent=`${n+1} di ${TAPPE.length}`;riga.textContent=TAPPE[n][0];$('#tourIndietro').disabled=n===0;$('#tourAvanti').disabled=n===TAPPE.length-1;TAPPE[n][1]()}
+ function chiudi(){T.className='';chiudiElenco()}
+ // gli oggetti della community con un nome sul cartellino (le piantine sono nel giardino dei voti, non qui)
+ const LISTA=(BOTTEGA.UTENTI||[]).filter(u=>u.ripiano!=null&&u.ogg!=='piantina');
+ function dove(u){
+  const id='u:'+u.chi+'|'+u.ogg;
+  const f=(BOTTEGA.fatti||[]).find(x=>x.chi===u.chi&&x.ogg===u.ogg);
+  if(f){const p=pos(f.g);if(!f.g.parent||p.lengthSq()<1e-6)p.set(u.x,RIP[u.ripiano]+.04,-2.6);const z=zonaDi(p.x,p.z);
+   return {z,p:p.add(V3(0,.12,0)),yw:0,pt:.08,d:2.3,testo:z==='bottega'?'Eccolo: sta sullo scaffale della bottega.':'Eccolo.'}}
+  const v=(MAGAZ.voxel||[]).find(x=>x.id===id);
+  if(v){const p=pos(v.g);return {z:'magazzino',p:p.add(V3(0,.12,0)),yw:Math.PI,pt:.06,d:2.1,testo:'Eccolo: da Otto, in magazzino, nella sezione VOXEL · 8 BIT.'}}
+  if((MAGAZ.passati||[]).includes(id)){const i=Math.max(0,Object.keys(self.BOTTEGA_MODELLI||{}).indexOf(u.tipo));
+   return {z:'magazzino',p:V3(9.6+i*2.3,1.2,-3.75),yw:0,pt:.1,d:2.8,testo:'Eccolo: è un modello 3D, sta sul suo piedistallo in magazzino.'}}
+  return null}
+ function trova(u){
+  const d=dove(u);chiudiElenco();T.className='in trova';conta.textContent=u.chi;
+  if(!d){riga.textContent='Questo oggetto non lo trovo: guarda gli scaffali.';TAPPE[1][1]();return}
+  riga.textContent=d.testo;inquadra(d.z,d.p,d.yw,d.pt,d.d)}
+ LISTA.forEach(u=>{const b=document.createElement('button');b.textContent=u.chi;b.onclick=()=>{b.blur();trova(u)};elenco.appendChild(b)});
+ $('#tourVai').onclick=e=>{e.currentTarget.blur();tappa(0)};
+ $('#tourCerca').onclick=e=>{e.currentTarget.blur();elenco.classList.toggle('on')};
+ $('#tourIndietro').onclick=e=>{e.currentTarget.blur();tappa(n-1)};
+ $('#tourAvanti').onclick=e=>{e.currentTarget.blur();tappa(n+1)};
+ $('#tourChiudi').onclick=e=>{e.currentTarget.blur();chiudi()};
+ if(QS.has('tour'))tappa((+QS.get('tour')||1)-1);
+ else if(QS.has('trova')){const q=QS.get('trova').toLowerCase(),u=LISTA.find(x=>x.chi.toLowerCase().includes(q));if(u)trova(u)}
+})()}catch(e){console.warn('il tour',e)}
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){annulla();e.preventDefault()}});
 
 // ---------- recitazione dal vivo ----------
