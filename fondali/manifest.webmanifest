@@ -1,0 +1,11 @@
+{
+  "name": "Fondali — diario d'immersione",
+  "short_name": "Fondali",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#052031",
+  "theme_color": "#052031",
+  "icons": [{ "src": "icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
