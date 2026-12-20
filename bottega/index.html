@@ -203,10 +203,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="0fe50989cf";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="a0174e5ccb";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=0fe50989cf"></script>
+<script src="scena.js?v=a0174e5ccb"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -668,7 +668,7 @@ try{(()=>{
  const gv=ZONE.giardino.vista;
  const TAPPE=[
   ['La bottega vista dalla strada: dentro c\'è Bit, al bancone.',()=>liberaOff()],
-  ['Gli scaffali della community: ogni oggetto porta il nome di chi l\'ha chiesto.',()=>inquadra('bottega',V3(-1.1,2.3,-2.6),0,.08,largo(3.9,4.4))],
+  ['Gli scaffali della community: ogni oggetto porta il nome di chi l\'ha chiesto.',()=>inquadra('bottega',V3(-1.5,2.2,-2.6),0,.30,largo(3.9,4.4))],
   ['Il giardino dei voti: un\'aiuola per ogni votazione, una piantina per ogni voto.',()=>inquadra('giardino',V3(gv[0],gv[1],gv[2]),gv[3],gv[4],gv[5])],
   ['Il magazzino di Otto: dopo 5 giorni gli oggetti passano qui, nella sezione VOXEL · 8 BIT.',()=>inquadra('magazzino',V3(8.8,1.9,1.68),Math.PI,.06,largo(4.9,6.2))]];
  let n=0;
