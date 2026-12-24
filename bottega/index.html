@@ -203,10 +203,10 @@ body.pulita>*:not(#frame){display:none!important}
   <footer><span id="sync"></span><button class="btn g" id="aggiorna">Aggiorna dal Quaderno</button></footer>
 </section>
 
-<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="5ec6fc2172";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
+<script>const TOK="",RENDER=false;self.BOTTEGA_DAL_VIVO=true;self.BOTTEGA_LEGGERA=true;self.BOTTEGA_VERSIONE="70940ffc26";{const q=new URLSearchParams(location.search);if(q.has('prova')&&+q.get('oggi')>0)self.BOTTEGA_OGGI=+q.get('oggi');if(q.has('prova')&&q.get('venduti'))self.BOTTEGA_PROVA_VENDUTI=q.get('venduti').split(';')}   // (?prova=…&oggi=8: la bottega com'è il Giorno 8, per vedere chi è passato in magazzino)
    // nell'app si vedono tutti gli oggetti della community</script>
 <script src="vendor/three.min.js"></script>
-<script src="scena.js?v=5ec6fc2172"></script>
+<script src="scena.js?v=70940ffc26"></script>
 <script>
 // ======================= la bottega dal vivo =======================
 const $=q=>document.querySelector(q),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -430,7 +430,7 @@ let sopra=null,MURI=null;
 function hover(e){if(drag&&drag.moved>4)return;const c=cosaSotto(e);sopra=c;frame.classList.toggle('punta',!!c);
  const tip=$('#tip');if(performance.now()<tipFino)return;tip.style.opacity=c?1:0;if(c){tip.textContent=c[1];tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}}
 let ultimoClic={c:null,t:-9};   // col doppio clic (camera che va a guardare) la cosa non scatta due volte: niente due pagine delle mance
-function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g,SG.porta,GIARD.portaG,GIARD.cancello,STUDIO.portaG,...Object.values(AIUTI).map(v=>v.g)].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
+function click(e){const c=cosaSotto(e);if(!c||LEGGERA&&![jar,bit.root,reg,BRI.g,SG.porta,GIARD.portaG,GIARD.cancello,STUDIO.portaG,...Object.values(AIUTI).map(v=>v.g),...BOTTEGA.fatti.filter(u=>u.canta).flatMap(u=>[u.g,u.tag]).filter(Boolean)].includes(c[0]))return;const t=now();if(ultimoClic.c===c&&t-ultimoClic.t<.5)return;ultimoClic={c,t};c[2]()}
 
 // ---------- oggetti che si spostano (Aldo, 14/12: "tutto interagibile, spostabile, con le collisioni fatte giuste") ----------
 // Tieni premuto su un oggetto e trascinalo: va dove punti (bancone, ripiani, tavolo del computer, mensola, davanzale della vetrina,
